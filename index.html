@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CogniDSA Desktop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
+    --font-read: "Instrument Serif", Georgia, "Times New Roman", serif;
+  }
+
+  :root[data-theme="light"] {
+    --paper: #f6f5f2;
+    --paper-0: #ffffff;
+    --paper-2: #efeee9;
+    --ink: #0c0e11;
+    --ink-2: #555b66;
+    --ink-3: #8b919c;
+    --rule: #0c0e11;
+    --rule-soft: #d8d6cf;
+    --signal: #ff3d00;
+    --signal-strong: #c92f00;
+    --signal-wash: rgba(255, 61, 0, 0.08);
+    --on-signal: #ffffff;
+    --ok: #0f7b4f;
+    --warn: #b45309;
+    --danger: #c81e1e;
+    --shadow: 0 18px 50px rgba(20, 18, 12, 0.14);
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #0c0e11;
+    --paper-0: #14171c;
+    --paper-2: #1b1f26;
+    --ink: #f4f2ee;
+    --ink-2: #a8aeb8;
+    --ink-3: #6b7280;
+    --rule: #f4f2ee;
+    --rule-soft: #2a2f37;
+    --signal: #ff5a2e;
+    --signal-strong: #ff8a66;
+    --signal-wash: rgba(255, 90, 46, 0.12);
+    --on-signal: #14171c;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .eyebrow {
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* ------------------------------ Top bar ---------------------------- */
+  .topbar {
+    flex: none;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper-0);
+  }
+
+  .brand {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .brand span { color: var(--signal); }
+
+  .topbar-sep { width: 1px; height: 22px; background: var(--rule-soft); }
+
+  .learner-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 260px;
+    padding: 6px 10px;
+    border: 1px solid var(--rule-soft);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 11.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .learner-chip:hover { border-color: var(--ink); }
+  .learner-chip .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); flex: none; }
+  .learner-chip .dot.idle { background: var(--ink-3); }
+
+  .spacer { flex: 1; }
+
+  .session-state {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-3);
+    max-width: 32ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .icon-btn {
+    border: 1px solid var(--rule-soft);
+    background: transparent;
+    color: var(--ink);
+    height: 30px;
+    min-width: 30px;
+    padding: 0 9px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .icon-btn:hover { background: var(--ink); color: var(--paper-0); border-color: var(--ink); }
+  .icon-btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .icon-btn.primary { background: var(--ink); color: var(--paper-0); border-color: var(--ink); }
+  .icon-btn.primary:hover { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+
+  /* ------------------------------ Launch ----------------------------- */
+  main { height: calc(100vh - 54px); position: relative; }
+
+  .launch {
+    height: 100%;
+    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+    padding: clamp(28px, 6vh, 72px) 24px 48px;
+  }
+
+  .launch-inner { width: 100%; max-width: 1060px; }
+
+  .launch-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 22px;
+  }
+  .launch-eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--signal); }
+
+  .launch-title {
+    font-family: var(--font-display);
+    font-size: clamp(38px, 6vw, 76px);
+    font-weight: 700;
+    line-height: 0.94;
+    letter-spacing: -0.045em;
+    margin-bottom: 18px;
+  }
+  .launch-title em {
+    font-family: var(--font-read);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    color: var(--signal-strong);
+  }
+
+  .launch-sub {
+    font-family: var(--font-read);
+    font-size: clamp(17px, 2vw, 21px);
+    line-height: 1.45;
+    color: var(--ink-2);
+    max-width: 62ch;
+    margin-bottom: clamp(28px, 5vh, 44px);
+  }
+
+  /* ------------------------------ Hero ------------------------------- */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    margin-bottom: clamp(28px, 5vh, 48px);
+  }
+  .hero-copy { min-width: 0; }
+  .hero-copy .launch-sub { margin-bottom: 0; }
+  .hero-figure {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 400 / 320;
+    border: 1px solid var(--rule-soft);
+    background: var(--paper-0);
+    overflow: hidden;
+    --hairline-plate: var(--paper-0);
+    --hairline-hi: var(--signal);
+    --hairline-edge: var(--ink);
+    --hairline-mid: var(--ink-2);
+    --hairline-lo: var(--rule-soft);
+    --hairline-stroke: 1.2;
+  }
+  .hero-figure svg { display: block; }
+  /* Solid isometric letters: ink face, mid side walls, hairline silhouette and crease. */
+  .hero-figure .glyph .side { fill: var(--ink-2); fill-rule: evenodd; stroke: none; }
+  .hero-figure .glyph .face { fill: var(--ink); fill-rule: evenodd; stroke: none; transition: fill 160ms ease; }
+  .hero-figure .glyph .edge { fill: none; stroke: var(--ink); }
+  .hero-figure .glyph.hi .face { fill: var(--signal); }
+  .hero-read {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    z-index: 1;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-figure { max-width: 420px; }
+  }
+
+  .composer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    border: 1px solid var(--rule);
+    background: var(--paper-0);
+  }
+
+  .composer-main { padding: 20px; border-right: 1px solid var(--rule-soft); }
+  .composer-side { padding: 20px; display: flex; flex-direction: column; gap: 16px; background: var(--paper); }
+
+  .field { display: flex; flex-direction: column; gap: 7px; }
+
+  #problemInput {
+    flex: 1;
+    min-height: 190px;
+    resize: vertical;
+    padding: 14px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--rule-soft);
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  #problemInput:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px var(--signal-wash); }
+  #problemInput::placeholder { color: var(--ink-3); }
+
+  .status-box {
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-3);
+    padding: 9px 11px;
+    border: 1px solid var(--rule-soft);
+    border-left: 3px solid var(--ink-3);
+    background: var(--paper);
+    min-height: 36px;
+  }
+
+  select, input[type="text"] {
+    width: 100%;
+    padding: 9px 10px;
+    background: var(--paper-0);
+    color: var(--ink);
+    border: 1px solid var(--rule-soft);
+    border-radius: 2px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+  }
+  select:focus, input[type="text"]:focus { outline: none; border-color: var(--signal); box-shadow: 0 0 0 3px var(--signal-wash); }
+
+  .inline { display: flex; gap: 6px; }
+
+  .mini-btn {
+    border: 1px solid var(--rule-soft);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 0 12px;
+    border-radius: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.12s;
+  }
+  .mini-btn:hover { background: var(--ink); color: var(--paper-0); border-color: var(--ink); }
+
+  .cta {
+    margin-top: auto;
+    width: 100%;
+    padding: 13px 16px;
+    background: var(--ink);
+    color: var(--paper-0);
+    border: 1px solid var(--ink);
+    border-radius: 2px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .cta:hover { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+  .cta:disabled { opacity: 0.45; cursor: not-allowed; }
+  .cta span { font-family: var(--font-mono); font-size: 15px; }
+
+  .composer-note {
+    margin-top: 14px;
+    font-size: 11px;
+    color: var(--ink-3);
+    line-height: 1.6;
+  }
+  .composer-note kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 4px;
+    border: 1px solid var(--rule-soft);
+    border-radius: 2px;
+    background: var(--paper-0);
+  }
+
+  /* ------------------------------ Workspace -------------------------- */
+  .workspace { height: 100%; display: none; background: var(--paper); }
+  body.workspace-mode .workspace { display: block; }
+  body.workspace-mode .launch { display: none; }
+
+  #vizFrame { width: 100%; height: 100%; border: none; display: none; }
+
+  .empty-state {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    color: var(--ink-3);
+    text-align: center;
+    padding: 24px;
+  }
+  .empty-state h3 { font-family: var(--font-display); font-size: 18px; color: var(--ink); font-weight: 600; }
+  .empty-state p { font-family: var(--font-read); font-size: 17px; }
+
+  /* ------------------------------ Drawer ----------------------------- */
+  .drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: min(400px, 92vw);
+    background: var(--paper-0);
+    border-left: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    z-index: 80;
+    transform: translateX(100%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease, visibility 0.18s;
+    box-shadow: var(--shadow);
+  }
+  .drawer.open { transform: none; opacity: 1; visibility: visible; }
+
+  .drawer-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .drawer-title { font-family: var(--font-display); font-size: 14px; font-weight: 600; }
+  .drawer-body { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+
+  .concept-card {
+    border: 1px solid var(--rule-soft);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .concept-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .concept-name { font-family: var(--font-display); font-size: 13px; font-weight: 600; text-transform: capitalize; }
+  .concept-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-2); }
+
+  .badge {
+    font-family: var(--font-ui);
+    font-size: 8.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border: 1px solid currentColor;
+  }
+  .badge.low { color: var(--ok); }
+  .badge.moderate { color: var(--warn); }
+  .badge.high { color: var(--danger); }
+
+  .misc-tag {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--danger);
+    border: 1px solid currentColor;
+    padding: 1px 5px;
+    margin: 2px 4px 0 0;
+  }
+  .misc-tag b {
+    font-weight: 700;
+    color: var(--ink);
+    margin-left: 2px;
+  }
+
+  .progress-bg { height: 5px; background: var(--paper-2); overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--ink); transition: width 0.3s ease; }
+
+  .pulse { font-family: var(--font-ui); font-size: 9px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ok); }
+
+  /* ------------------------------ Modal ------------------------------ */
+  #profileModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 10, 10, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  #profileModal.open { display: flex; }
+  .modal {
+    background: var(--paper-0);
+    border: 1px solid var(--rule);
+    width: 620px;
+    max-width: 92%;
+    max-height: 86vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow);
+  }
+  .modal-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .modal-head h3 { font-family: var(--font-display); font-size: 15px; font-weight: 600; }
+  .modal-head h3 span { color: var(--signal-strong); }
+  #modalProfileContent { padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
+
+  /* ------------------------------ Test phase -------------------------- */
+  .icon-btn[disabled],
+  .icon-btn[disabled]:hover {
+    opacity: 0.45;
+    cursor: not-allowed;
+    background: transparent;
+    color: var(--ink-3);
+    border-color: var(--rule-soft);
+  }
+
+  .icon-btn.armed { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+  .icon-btn.armed:hover { background: var(--signal-strong); border-color: var(--signal-strong); }
+
+  .test { height: 100%; display: none; background: var(--paper); overflow: hidden; }
+  body.test-mode .test { display: block; }
+  body.test-mode .workspace,
+  body.test-mode .launch { display: none; }
+
+  .test-grid {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) minmax(0, 1fr);
+    /* minmax(0, 1fr): without it the grid row grows to the content height
+       (grid items default to min-height: auto), the panel overflows the
+       viewport, body's overflow: hidden clips it, and nothing can scroll. */
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .test-side {
+    min-height: 0; /* grid blowout guard: allow internal scrolling */
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border-right: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  .test-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .test-problem { font-family: var(--font-read); font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+
+  .case-list { display: flex; flex-direction: column; gap: 6px; }
+  .case-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid var(--rule-soft);
+    padding: 6px 9px;
+    border-radius: 2px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    background: var(--paper-0);
+    color: var(--ink-2);
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .case-pill .state { margin-left: auto; font-size: 11px; white-space: nowrap; }
+  .case-pill.pass { border-color: var(--ok); color: var(--ink); }
+  .case-pill.pass .state { color: var(--ok); }
+  .case-pill.fail { border-color: var(--danger); color: var(--ink); }
+  .case-pill.fail .state { color: var(--danger); }
+  .case-pill.pending .state { color: var(--ink-3); }
+
+  /* LeetCode-style hidden-case reveals: earned on a full pass (click to
+     inspect) or granted for the one failing hidden case (auto-expanded). */
+  .case-pill.revealable { cursor: pointer; flex-wrap: wrap; }
+  .case-pill.revealable:hover { border-color: var(--ink-3); }
+  .case-pill .chev {
+    margin-left: 4px;
+    font-size: 9px;
+    color: var(--ink-3);
+    transition: transform 0.15s ease;
+  }
+  .case-pill.revealed .chev { transform: rotate(90deg); }
+  .pill-detail {
+    display: none;
+    flex-basis: 100%;
+    flex-direction: column;
+    gap: 3px;
+    margin-top: 2px;
+    padding-top: 7px;
+    border-top: 1px dashed var(--rule-soft);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+  .revealed .pill-detail { display: flex; }
+  .pill-detail b { color: var(--ink); font-weight: 500; }
+  .result-row.revealable { cursor: pointer; }
+  .result-row.revealable:hover { border-color: var(--ink-3); }
+
+  /* LeetCode-style example cards for the public test cases */
+  .case-example {
+    border: 1px solid var(--rule-soft);
+    background: var(--paper-0);
+    padding: 9px 11px;
+    border-radius: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color 0.12s;
+  }
+  .case-example.pass { border-color: var(--ok); }
+  .case-example.fail { border-color: var(--danger); }
+  .case-example-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+  .case-example-head .state {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    font-size: 11px;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+  .case-example.pass .state { color: var(--ok); }
+  .case-example.fail .state { color: var(--danger); }
+  .case-example .io {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+    line-height: 1.55;
+  }
+  .case-example .io b { color: var(--ink); font-weight: 500; }
+  .case-example .why {
+    font-family: var(--font-read);
+    font-size: 13.5px;
+    color: var(--ink-2);
+    line-height: 1.45;
+  }
+
+  .test-note { font-size: 11px; color: var(--ink-3); line-height: 1.6; }
+  .test-note kbd {
+    font-family: var(--font-mono); font-size: 10px;
+    padding: 1px 4px; border: 1px solid var(--rule-soft);
+    border-radius: 2px; background: var(--paper-0);
+  }
+
+  .attempt-dots { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+  .attempt-dots i {
+    width: 9px; height: 9px; display: inline-block;
+    border: 1px solid var(--rule-soft); border-radius: 0;
+    background: transparent;
+  }
+  .attempt-dots i.used { background: var(--ink); border-color: var(--ink); }
+
+  .verdict { display: none; border: 1px solid var(--rule-soft); border-left: 3px solid var(--signal); background: var(--paper-0); padding: 10px 12px; font-size: 11.5px; line-height: 1.6; }
+  .verdict strong { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.04em; }
+  .verdict .delta-up { color: var(--danger); }
+  .verdict .delta-down { color: var(--ok); }
+  .verdict .v-rationale { color: var(--ink-2); font-size: 11px; display: block; margin-top: 3px; }
+
+  .test-main { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--paper-0); }
+  .test-editor-bar {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--rule-soft);
+    background: var(--paper-0);
+  }
+  .test-editor-bar .hint { font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); margin-left: 10px; }
+  .run-wrap { display: flex; align-items: center; }
+  .mini-btn.accent { height: 28px; }
+  .mini-btn.accent:hover { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+  .mini-btn[disabled], .mini-btn[disabled]:hover { opacity: 0.45; cursor: not-allowed; background: transparent; color: var(--ink-3); border-color: var(--rule-soft); }
+
+  #monacoHost { flex: 1; min-height: 0; }
+  #monacoHost textarea.fallback {
+    width: 100%; height: 100%; resize: none; border: none; outline: none;
+    padding: 14px; background: var(--paper-0); color: var(--ink);
+    font-family: var(--font-mono); font-size: 13px; line-height: 1.6;
+  }
+
+  .test-results { flex: none; max-height: 42%; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--rule-soft); background: var(--paper); }
+  .test-results.hidden-empty { display: none; }
+
+  .result-row {
+    border: 1px solid var(--rule-soft);
+    border-radius: 2px;
+    background: var(--paper-0);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-size: 12px;
+  }
+  .result-row.pass { border-color: var(--ok); }
+  .result-row.fail { border-color: var(--danger); }
+  .result-head { display: flex; align-items: center; gap: 8px; font-family: var(--font-ui); font-weight: 600; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+  .result-head .state { margin-left: auto; font-family: var(--font-mono); text-transform: none; letter-spacing: 0.02em; font-size: 11px; }
+  .result-row.pass .state { color: var(--ok); }
+  .result-row.fail .state { color: var(--danger); }
+  .result-io { display: flex; flex-direction: column; gap: 2px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); overflow-wrap: anywhere; }
+  .result-io b { color: var(--ink); font-weight: 500; }
+  .result-error {
+    font-family: var(--font-mono); font-size: 11px; color: var(--danger);
+    white-space: pre-wrap; max-height: 110px; overflow: auto;
+    background: var(--paper); border: 1px solid var(--rule-soft); padding: 6px 8px;
+  }
+
+  .test-status-strip {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--ink-3);
+    padding: 9px 11px;
+    border: 1px solid var(--rule-soft);
+    border-left: 3px solid var(--ink-3);
+    background: var(--paper);
+    min-height: 36px;
+  }
+
+  @media (max-width: 980px) {
+    .test-grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+    .test-side { border-right: none; border-bottom: 1px solid var(--rule-soft); }
+  }
+
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--rule-soft); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+  /* Test-phase scroll areas: the scrollbar is invisible until the pointer
+     rests over the panel, so the case list and results read as clean pages. */
+  .test-side::-webkit-scrollbar-thumb,
+  .test-results::-webkit-scrollbar-thumb { background: transparent; }
+  .test-side:hover::-webkit-scrollbar-thumb,
+  .test-results:hover::-webkit-scrollbar-thumb { background: var(--rule-soft); }
+  .test-side:hover::-webkit-scrollbar-thumb:hover,
+  .test-results:hover::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+  .test-side { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
+  .test-side:hover { scrollbar-color: var(--rule-soft) transparent; }
+  .test-results { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; }
+  .test-results:hover { scrollbar-color: var(--rule-soft) transparent; }
+
+  @media (max-width: 820px) {
+    .composer { grid-template-columns: 1fr; }
+    .composer-main { border-right: none; border-bottom: 1px solid var(--rule-soft); }
+    .composer-side { background: var(--paper-0); }
+    .session-state { display: none; }
+    #livePulse, #btnFullProfile { display: none; }
+  }
+
+  @media (max-width: 560px) {
+    .learner-chip { max-width: 130px; }
+    .topbar { padding: 0 12px; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">CogniDSA<span>.</span></div>
+  <div class="topbar-sep"></div>
+  <button id="btnLearnerDrawer" class="learner-chip" title="Open cognitive model">
+    <span class="dot idle" id="learnerDot"></span>
+    <span id="learnerChipLabel">No learner</span>
+  </button>
+  <div class="spacer"></div>
+  <span id="livePulse" class="pulse">● Active</span>
+  <button id="btnFullProfile" class="mini-btn" style="height:24px;">Full profile</button>
+  <span class="session-state" id="sessionState">No session</span>
+  <button id="btnTakeTest" class="icon-btn" style="display:none;" title="Finish the visualization first" disabled>Test</button>
+  <button id="btnNewSession" class="icon-btn" style="display:none;" title="Start a new session">New</button>
+  <button id="btnToggleRightSidebar" class="icon-btn" title="Toggle tutor drawer">Tutor</button>
+  <button id="themeToggle" class="icon-btn" title="Toggle theme">◐</button>
+</header>
+
+<main>
+  <!-- Launch / composer screen -->
+  <section class="launch" id="launchScreen">
+    <div class="launch-inner">
+    <div class="hero">
+      <div class="hero-copy">
+        <div class="launch-eyebrow">Adaptive algorithm studio</div>
+        <h1 class="launch-title">Watch the algorithm<br><em>think.</em></h1>
+        <p class="launch-sub">Paste a problem. Trace it line by line, see the state change at every step, and ask the tutor why — at the exact step you got stuck.</p>
+      </div>
+      <div class="hero-figure" id="heroStage" aria-label="Eight movable type sorts spelling CogniDSA on a composing stick.">
+        <span class="hero-read" id="heroRead">rest</span>
+      </div>
+    </div>
+
+      <div class="composer">
+        <div class="composer-main">
+          <div class="field">
+            <label class="eyebrow" for="problemInput">Problem statement</label>
+            <textarea id="problemInput" autofocus placeholder="e.g. Given an array of integers, sort it in ascending order using bubble sort. Example: [3, 1, 2] → [1, 2, 3]."></textarea>
+          </div>
+          <div class="status-box" id="statusBox">Ready. Choose a concept and paste a problem to begin.</div>
+        </div>
+
+        <div class="composer-side">
+          <div class="field">
+            <label class="eyebrow" for="conceptSelect">Concept</label>
+            <select id="conceptSelect">
+              <option value="recursion">Recursion</option>
+              <option value="sorting">Sorting</option>
+              <option value="arrays_two_pointer">Arrays / Two-pointer</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="eyebrow" for="learnerSelect">Learner</label>
+            <select id="learnerSelect">
+              <option value="">Anonymous</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label class="eyebrow" for="newLearnerInput">Add a learner</label>
+            <div class="inline">
+              <input type="text" id="newLearnerInput" placeholder="Learner ID">
+              <button id="btnCreateLearner" class="mini-btn" title="Create learner">Add</button>
+            </div>
+          </div>
+
+          <button id="btnRun" class="cta">Generate visualization <span>→</span></button>
+          <p class="composer-note">The trace adapts to the learner's cognitive model. Every step is scrubbable. Press <kbd>Space</kbd> to play once it loads.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workspace -->
+  <section class="workspace" id="workspace">
+    <div class="empty-state" id="emptyState">
+      <h3>Nothing loaded yet</h3>
+      <p>Submit a problem to generate a trace.</p>
+    </div>
+    <iframe id="vizFrame" title="Trace visualizer"></iframe>
+  </section>
+
+  <!-- Coding test (unlocked after the visualization completes) -->
+  <section class="test" id="testScreen">
+    <div class="test-grid">
+      <aside class="test-side">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="launch-eyebrow" style="margin-bottom:0;">Coding test</span>
+        </div>
+        <h2 class="test-title" id="testTitle">Building test…</h2>
+        <p class="test-problem" id="testProblem">—</p>
+
+        <div class="field">
+          <span class="eyebrow">Test cases</span>
+          <div class="case-list" id="testCases">
+            <span class="test-note">Waiting for the test to be generated…</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="eyebrow">Scored attempts</span>
+          <div class="attempt-dots">
+            <span id="attemptDots"></span><span id="attemptLabel">0 / 3</span>
+          </div>
+        </div>
+
+        <div class="verdict" id="testVerdict"></div>
+        <div class="test-status-strip" id="testStatus">Write your solution, then run it against the test cases.</div>
+        <p class="test-note">
+          You solved this pattern in the visualizer — now show the code. Public cases
+          reveal full data; hidden cases only reveal pass / fail. After
+          <strong>3 scored submissions</strong>, runs become feedback-only.
+          <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs the tests.
+        </p>
+      </aside>
+
+      <section class="test-main">
+        <div class="test-editor-bar">
+          <span class="eyebrow" id="entryFunctionLabel">Solution</span>
+          <span class="run-wrap">
+            <button id="btnTestRun" class="mini-btn accent" disabled>▶ Run tests</button>
+            <span class="hint">Ctrl+Enter</span>
+          </span>
+        </div>
+        <div id="monacoHost"></div>
+        <div class="test-results hidden-empty" id="testResults"></div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<!-- Learner / cognitive-model drawer -->
+<aside class="drawer" id="learnerDrawer" aria-label="Cognitive model">
+  <div class="drawer-head">
+    <span class="drawer-title">Cognitive model</span>
+    <button id="btnCloseLearnerDrawer" class="icon-btn" title="Close">✕</button>
+  </div>
+  <div class="drawer-body">
+    <div style="display:flex;align-items:center;justify-content:space-between;">
+      <span class="eyebrow">Live state</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span id="drawerLivePulse" class="pulse">● Active</span>
+        <button id="btnFullProfileDrawer" class="mini-btn" style="height:24px;">Full profile</button>
+      </div>
+    </div>
+    <div id="conceptList" style="display:flex;flex-direction:column;gap:10px;">
+      <span style="color:var(--ink-3);font-size:12px;">Select a learner to see its concept records.</span>
+    </div>
+  </div>
+</aside>
+
+<!-- Full profile modal -->
+<div id="profileModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><span>Cognitive profile:</span> <span id="modalLearnerTitle" style="color:var(--ink);">Learner</span></h3>
+      <button id="btnCloseModal" class="icon-btn" title="Close">✕</button>
+    </div>
+    <div id="modalProfileContent">Loading…</div>
+  </div>
+</div>
+
+<script>
+  // ------------------------------ Theme ------------------------------
+  function tellFrameTheme() {
+    try {
+      const f = document.getElementById("vizFrame");
+      if (f && f.contentWindow) {
+        f.contentWindow.postMessage({ type: "cognidsa:set-theme", theme: document.documentElement.getAttribute("data-theme") }, "*");
+      }
+    } catch (e) {}
+  }
+
+  function toggleTheme() {
+    const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", next);
+    document.getElementById("themeToggle").textContent = next === "light" ? "◐" : "◑";
+    try { localStorage.setItem("cognidsa-theme", next); } catch (e) {}
+    tellFrameTheme();
+    applyTestEditorTheme();
+  }  document.getElementById("themeToggle").addEventListener("click", toggleTheme);
+  try {
+    const saved = localStorage.getItem("cognidsa-theme");
+    if (saved === "light" || saved === "dark") {
+      document.documentElement.setAttribute("data-theme", saved);
+      document.getElementById("themeToggle").textContent = saved === "light" ? "◐" : "◑";
+    }
+  } catch (e) {}
+
+  // ------------------------------ Refs ------------------------------
+  const learnerSelect = document.getElementById("learnerSelect");
+  const newLearnerInput = document.getElementById("newLearnerInput");
+  const btnCreateLearner = document.getElementById("btnCreateLearner");
+  const conceptList = document.getElementById("conceptList");
+  const livePulse = document.getElementById("livePulse");
+  const btnFullProfile = document.getElementById("btnFullProfile");
+  const profileModal = document.getElementById("profileModal");
+  const btnCloseModal = document.getElementById("btnCloseModal");
+  const modalLearnerTitle = document.getElementById("modalLearnerTitle");
+  const modalProfileContent = document.getElementById("modalProfileContent");
+  const conceptSelect = document.getElementById("conceptSelect");
+  const problemInput = document.getElementById("problemInput");
+  const btnRun = document.getElementById("btnRun");
+  const statusBox = document.getElementById("statusBox");
+  const vizFrame = document.getElementById("vizFrame");
+  const emptyState = document.getElementById("emptyState");
+  const learnerDrawer = document.getElementById("learnerDrawer");
+  const learnerChipLabel = document.getElementById("learnerChipLabel");
+  const learnerDot = document.getElementById("learnerDot");
+  const sessionState = document.getElementById("sessionState");
+  const btnNewSession = document.getElementById("btnNewSession");
+  const btnToggleRightSidebar = document.getElementById("btnToggleRightSidebar");
+  const workspace = document.getElementById("workspace");
+
+  // ------------------------------ Drawers ------------------------------
+  function openLearnerDrawer() { learnerDrawer.classList.add("open"); }
+  function closeLearnerDrawer() { learnerDrawer.classList.remove("open"); }
+  document.getElementById("btnLearnerDrawer").addEventListener("click", openLearnerDrawer);
+  document.getElementById("btnCloseLearnerDrawer").addEventListener("click", closeLearnerDrawer);
+
+  btnToggleRightSidebar.addEventListener("click", () => {
+    // Prefer postMessage so it works even when file:// frame origins are opaque.
+    try {
+      if (vizFrame.contentWindow) {
+        vizFrame.contentWindow.postMessage({ type: "cognidsa:toggle-chat" }, "*");
+        return;
+      }
+    } catch (e) {}
+    try {
+      const f = vizFrame.contentWindow;
+      const panel = f && f.document.getElementById("chatPanel");
+      if (!panel) return;
+      const open = panel.classList.contains("chat-expanded");
+      panel.classList.toggle("chat-expanded", !open);
+      panel.classList.toggle("chat-collapsed", open);
+    } catch (e) { console.warn("Could not toggle tutor drawer:", e); }
+  });
+
+  // ------------------------------ Learners ------------------------------
+  function updateLearnerChip() {
+    const id = learnerSelect.value;
+    learnerChipLabel.textContent = id || "No learner";
+    learnerDot.classList.toggle("idle", !id);
+  }
+
+  async function loadLearners(retries = 5) {
+    for (let attempt = 0; attempt <= retries; attempt++) {
+      try {
+        const res = await window.cogniDSA.getLearners();
+        learnerSelect.innerHTML = '<option value="">Anonymous</option>';
+        const learners = res.learners || [];
+        learners.forEach(l => {
+          const opt = document.createElement("option");
+          opt.value = l;
+          opt.textContent = l;
+          learnerSelect.appendChild(opt);
+        });
+
+        const saved = localStorage.getItem("cognidsa_selected_learner");
+        if (saved && learners.includes(saved)) {
+          learnerSelect.value = saved;
+          await loadLearnerConcepts(saved);
+        }
+        updateLearnerChip();
+        return true;
+      } catch (e) {
+        console.warn(`loadLearners failed (${attempt + 1}/${retries + 1}):`, e.message || e);
+        if (attempt === 0) {
+          statusBox.textContent = "Connecting to backend…";
+          statusBox.style.color = "var(--ink-3)";
+          statusBox.style.borderLeftColor = "var(--signal)";
+        }
+        if (attempt < retries) await new Promise(r => setTimeout(r, 1200));
+      }
+    }
+    statusBox.textContent = "Could not reach the local backend. Restart the app and try again.";
+    statusBox.style.color = "var(--danger)";
+    statusBox.style.borderLeftColor = "var(--danger)";
+    return false;
+  }
+
+  function renderMiscTags(miscs, scores, fontSize = "10px") {
+    const map = scores && typeof scores === "object" ? scores : {};
+    if (!miscs.length) return '<span style="color:var(--ok);font-size:10px;">None</span>';
+    return miscs.map(m => {
+      const pct = Number(map[m]);
+      const pctHtml = Number.isFinite(pct) && pct > 0
+        ? ` <b>${Math.round(pct)}%</b>`
+        : "";
+      return `<span class="misc-tag" style="font-size:${fontSize};">${m}${pctHtml}</span>`;
+    }).join("");
+  }
+
+  function renderConceptCard(c) {
+    const mastery = Math.round((c.mastery || 0) * 100);
+    const sev = (c.severity || "low").toLowerCase();
+    const miscs = Array.isArray(c.misconceptions) ? c.misconceptions : [];
+    const miscsHtml = renderMiscTags(miscs, c.misconception_scores);
+
+    return `
+      <div class="concept-card">
+        <div class="concept-top">
+          <span class="concept-name">${c.concept}</span>
+          <span class="badge ${sev}">${sev} mss</span>
+        </div>
+        <div class="concept-row"><span>Mastery</span><strong style="color:var(--ink);">${mastery}%</strong></div>
+        <div class="progress-bg"><div class="progress-fill" style="width:${mastery}%;background:${mastery >= 70 ? "var(--ok)" : mastery >= 40 ? "var(--signal)" : "var(--danger)"};"></div></div>
+        <div style="font-size:10px;color:var(--ink-3);margin-top:2px;">Misconceptions: ${miscsHtml}</div>
+      </div>`;
+  }
+
+  async function loadLearnerConcepts(learnerId) {
+    if (!conceptList) return;
+    if (!learnerId) {
+      conceptList.innerHTML = '<span style="color:var(--ink-3);font-size:12px;">Select a learner to see its concept records.</span>';
+      return;
+    }
+    try {
+      const res = await window.cogniDSA.getLearnerConcepts(learnerId);
+      const concepts = res.concepts || [];
+      conceptList.innerHTML = concepts.length
+        ? concepts.map(renderConceptCard).join("")
+        : '<span style="color:var(--ink-3);font-size:12px;">No concept records stored yet.</span>';
+    } catch (e) {
+      console.error("Failed to load concepts:", e);
+    }
+  }
+
+  learnerSelect.addEventListener("change", () => {
+    try { localStorage.setItem("cognidsa_selected_learner", learnerSelect.value); } catch (e) {}
+    updateLearnerChip();
+    loadLearnerConcepts(learnerSelect.value);
+  });
+
+  btnCreateLearner.addEventListener("click", async () => {
+    const id = newLearnerInput.value.trim();
+    if (!id) return;
+    try {
+      const res = await window.cogniDSA.createLearner(id);
+      newLearnerInput.value = "";
+      await loadLearners();
+      learnerSelect.value = id;
+      try { localStorage.setItem("cognidsa_selected_learner", id); } catch (e) {}
+      updateLearnerChip();
+      await loadLearnerConcepts(id);
+      if (res && res.status === "exists") {
+        statusBox.textContent = `Learner "${id}" already exists — switched to it.`;
+      }
+    } catch (e) {
+      statusBox.textContent = "Could not create learner: " + (e.message || e);
+      statusBox.style.color = "var(--danger)";
+      statusBox.style.borderLeftColor = "var(--danger)";
+      console.error("create-learner failed:", e);
+    }
+  });
+
+  // ------------------------------ Profile ------------------------------
+  async function showFullProfile() {
+    const id = learnerSelect.value;
+    if (!id) { alert("Select a learner first."); return; }
+
+    modalLearnerTitle.textContent = id;
+    profileModal.classList.add("open");
+    modalProfileContent.innerHTML = '<span style="color:var(--ink-3);">Querying stored model…</span>';
+
+    try {
+      const res = await window.cogniDSA.getLearnerConcepts(id);
+      const concepts = res.concepts || [];
+      if (!concepts.length) {
+        modalProfileContent.innerHTML = '<span style="color:var(--ink-3);">No stored concepts for this learner yet.</span>';
+        return;
+      }
+      modalProfileContent.innerHTML = concepts.map(c => {
+        const mastery = Math.round((c.mastery || 0) * 100);
+        const conf = Math.round((c.confidence || 0) * 100);
+        const sev = (c.severity || "low").toLowerCase();
+        const miscs = Array.isArray(c.misconceptions) ? c.misconceptions : [];
+        const miscsHtml = renderMiscTags(miscs, c.misconception_scores, "10px");
+        const updated = c.last_updated ? new Date(c.last_updated).toLocaleString() : "—";
+        return `
+          <div class="concept-card">
+            <div class="concept-top">
+              <span class="concept-name">${c.concept}</span>
+              <span class="badge ${sev}">${sev} mss</span>
+            </div>
+            <div class="concept-row"><span>Mastery</span><strong style="color:var(--ink);">${mastery}%</strong></div>
+            <div class="concept-row"><span>Confidence</span><strong style="color:var(--ink);">${conf}%</strong></div>
+            <div class="progress-bg"><div class="progress-fill" style="width:${mastery}%;background:${mastery >= 70 ? "var(--ok)" : mastery >= 40 ? "var(--signal)" : "var(--danger)"};"></div></div>
+            <div style="font-size:11px;color:var(--ink-2);margin-top:4px;">${miscs.length ? miscsHtml : '<span style="color:var(--ok);">No active misconceptions</span>'}</div>
+            <div style="font-size:10px;color:var(--ink-3);margin-top:6px;">Updated ${updated}</div>
+          </div>`;
+      }).join("");
+    } catch (e) {
+      modalProfileContent.innerHTML = `<span style="color:var(--danger);">Could not load profile: ${e.message}</span>`;
+    }
+  }
+
+  btnFullProfile.addEventListener("click", showFullProfile);
+  const btnFullProfileDrawer = document.getElementById("btnFullProfileDrawer");
+  if (btnFullProfileDrawer) btnFullProfileDrawer.addEventListener("click", showFullProfile);
+  btnCloseModal.addEventListener("click", () => profileModal.classList.remove("open"));
+  profileModal.addEventListener("click", e => { if (e.target === profileModal) profileModal.classList.remove("open"); });
+
+  // Live CLM updates pushed up from the visualization iframe
+  window.onChatCLMUpdated = function (clmState) {
+    if (livePulse) {
+      livePulse.textContent = "● Updated";
+      livePulse.style.color = "var(--signal)";
+      setTimeout(() => { livePulse.textContent = "● Active"; livePulse.style.color = "var(--ok)"; }, 2000);
+    }
+    const id = learnerSelect.value;
+    if (id) loadLearnerConcepts(id);
+  };
+
+  // ------------------------------ Session ------------------------------
+  function enterWorkspace(path) {
+    document.body.classList.add("workspace-mode");
+    emptyState.style.display = "none";
+    vizFrame.style.display = "block";
+    const isAbsolute = /^(https?:|file:)/i.test(path);
+    vizFrame.src = isAbsolute ? path : "file:///" + path.replace(/\\/g, "/");
+    btnNewSession.style.display = "inline-flex";
+    sessionState.textContent = problemInput.value.trim().slice(0, 40) || "Session";
+    tellFrameTheme();
+
+    // Test phase gate: visible but locked until the frame's viz-complete event.
+    sessionProblemText = problemInput.value.trim();
+    vizComplete = false;
+    testSession = null;
+    btnTakeTest.style.display = "inline-flex";
+    btnTakeTest.disabled = true;
+    btnTakeTest.title = "Finish the visualization first";
+  }
+
+  function leaveWorkspace() {
+    document.body.classList.remove("workspace-mode");
+    document.body.classList.remove("test-mode");
+    vizFrame.style.display = "none";
+    vizFrame.src = "about:blank";
+    btnNewSession.style.display = "none";
+    sessionState.textContent = "No session";
+    statusBox.textContent = "Ready. Choose a concept and paste a problem to begin.";
+    statusBox.style.color = "";
+    // Reset the test gate for the next session.
+    vizComplete = false;
+    testSession = null;
+    btnTakeTest.style.display = "none";
+    btnTakeTest.disabled = true;
+    btnTakeTest.title = "Finish the visualization first";
+  }
+
+  // ------------------------------ Test phase ------------------------------
+  const MONACO_BASE = "http://127.0.0.1:8765/monaco";
+  const btnTakeTest = document.getElementById("btnTakeTest");
+  const testTitle = document.getElementById("testTitle");
+  const testProblem = document.getElementById("testProblem");
+  const testCases = document.getElementById("testCases");
+  const testVerdict = document.getElementById("testVerdict");
+  const testStatus = document.getElementById("testStatus");
+  const testResults = document.getElementById("testResults");
+  const attemptDots = document.getElementById("attemptDots");
+  const attemptLabel = document.getElementById("attemptLabel");
+  const btnTestRun = document.getElementById("btnTestRun");
+  const entryFunctionLabel = document.getElementById("entryFunctionLabel");
+  const monacoHost = document.getElementById("monacoHost");
+
+  let vizComplete = false;
+  let testSession = null;        // {suite_id, starter_code, entry_function, cases, ...}
+  let testAttemptsUsed = 0;
+  let testMaxAttempts = 3;
+  let sessionProblemText = "";
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function jsonish(v) {
+    try { return JSON.stringify(v); } catch (e) { return String(v); }
+  }
+
+  // The frame tells us when playback reaches the final step; that unlocks the CTA.
+  window.addEventListener("message", (e) => {
+    const data = e.data || {};
+    if (data.type === "cognidsa:viz-complete") {
+      vizComplete = true;
+      btnTakeTest.disabled = false;
+      btnTakeTest.title = "Open the coding test";
+    }
+  });
+
+  function updateAttempts() {
+    const dots = [];
+    for (let i = 0; i < testMaxAttempts; i++) {
+      dots.push(`<i class="${i < testAttemptsUsed ? "used" : ""}"></i>`);
+    }
+    attemptDots.innerHTML = dots.join("");
+    attemptLabel.textContent = `${testAttemptsUsed} / ${testMaxAttempts}`;
+  }
+
+  function setTestStatus(text, kind) {
+    testStatus.textContent = text;
+    const color = kind === "ok" ? "var(--ok)" :
+      kind === "danger" ? "var(--danger)" :
+      kind === "signal" ? "var(--signal)" : "var(--ink-3)";
+    testStatus.style.borderLeftColor = color;
+    testStatus.style.color = kind === "danger" ? "var(--danger)" : "var(--ink-3)";
+  }
+
+  function setTestVerdict(res) {
+    if (res && res.status === "rejected") { testVerdict.style.display = "none"; return; }
+    if (!res || !res.score_updated) { return; }
+    const down = res.misconception_delta < 0;
+    const arrow = down ? "↓ weakened" : "↑ strengthened";
+    const action = down ? "understanding confirmed" : "misconception surfaced";
+    testVerdict.innerHTML =
+      `<strong class="${down ? "delta-down" : "delta-up"}">${escHtml(res.misconception_id)} ${down ? "" : "+"}${res.misconception_delta}% · ${arrow}</strong>` +
+      ` — ${action}.` +
+      `<span class="v-rationale">${escHtml(res.rationale || "")}</span>`;
+    testVerdict.style.display = "block";
+  }
+
+  function caseLabel(entry) {
+    // "Case 1 (visible)" reads nicer as a LeetCode-style "Example 1".
+    return `Example ${(entry.index || 0) + 1}`;
+  }
+
+  function renderCaseChips(results) {
+    // Without run results yet, render the suite's public cases as
+    // LeetCode-style examples (Input / Output / Explanation) and the hidden
+    // cases as sealed pills. With results, the same layout gains pass/fail
+    // states; explanations are merged in from the suite payload.
+    const suiteCase = (idx) =>
+      ((testSession && testSession.cases) || []).find(c => c.index === idx) || {};
+    const source = results || (testSession && testSession.cases) || [];
+    testCases.innerHTML = source.map(entry => {
+      if (entry.visible) {
+        const explanation = entry.explanation || suiteCase(entry.index).explanation || "";
+        const state = results ? (entry.passed ? "✓ pass" : "✗ fail") : "public";
+        const cls = results ? (entry.passed ? "pass" : "fail") : "";
+        return `<div class="case-example ${cls}">
+            <div class="case-example-head">
+              <span>${escHtml(caseLabel(entry))}</span>
+              <span class="state">${state}</span>
+            </div>
+            <span class="io">Input: <b>${escHtml(jsonish(entry.input))}</b></span>
+            <span class="io">Expected/Output: <b>${escHtml(jsonish(entry.expected))}</b></span>
+            ${explanation ? `<span class="why">Explanation: ${escHtml(explanation)}</span>` : ""}
+          </div>`;
+      }
+      // Hidden cases: sealed by default. LeetCode pattern — the FIRST
+      // failing hidden case is revealed in full; on a full pass every
+      // hidden case becomes click-to-reveal; everything else stays sealed.
+      if (results) {
+        if (entry.reveal === "failure") {
+          return `<div class="case-example fail">
+              <div class="case-example-head">
+                <span>${escHtml(entry.name || `Case ${entry.index + 1}`)}</span>
+                <span class="state">✗ fail · revealed</span>
+              </div>
+              <span class="io">Input: <b>${escHtml(jsonish(entry.input))}</b></span>
+              <span class="io">Expected: <b>${escHtml(jsonish(entry.expected))}</b></span>
+              <span class="io">Got: <b>${escHtml(jsonish(entry.actual))}</b></span>
+            </div>`;
+        }
+        if (entry.reveal === "pass") {
+          return `<div class="case-pill pass revealable" data-reveal-idx="${entry.index}">
+              <span class="chev">▶</span>
+              <span>${escHtml(entry.name || `Case ${entry.index + 1}`)}</span>
+              <span class="state">hidden ✓ · view</span>
+              <div class="pill-detail">
+                <span>Input: <b>${escHtml(jsonish(entry.input))}</b></span>
+                <span>Expected/Output: <b>${escHtml(jsonish(entry.expected))}</b></span>
+              </div>
+            </div>`;
+        }
+        return `<div class="case-pill ${entry.passed ? "pass" : "fail"}">
+            <span>${escHtml(entry.name || `Case ${entry.index + 1}`)}</span>
+            <span class="state">hidden${entry.passed ? ", ✓" : ", ✗"}</span>
+          </div>`;
+      }
+      return `<div class="case-pill pending">
+          <span>${escHtml(entry.name || `Case ${entry.index + 1}`)}</span>
+          <span class="state">hidden</span>
+        </div>`;
+    }).join("");
+  }
+
+  function renderResults(results) {
+    if (!results || !results.length) { testResults.classList.add("hidden-empty"); testResults.innerHTML = ""; return; }
+    testResults.classList.remove("hidden-empty");
+    testResults.innerHTML = results.map(entry => {
+      const state = entry.passed ? "✓ passed" : "✗ failed";
+      let body = "";
+      let revealable = false;
+      if (entry.visible) {
+        body = `<div class="result-io">
+            <span>input <b>${escHtml(jsonish(entry.input))}</b></span>
+            <span>expected <b>${escHtml(jsonish(entry.expected))}</b></span>
+            ${entry.passed ? "" : `<span>got <b>${escHtml(jsonish(entry.actual))}</b></span>`}
+          </div>`;
+      } else if (entry.reveal === "failure") {
+        // The one failing hidden case: LeetCode shows exactly what broke.
+        body = `<div class="result-io">
+            <span>input <b>${escHtml(jsonish(entry.input))}</b></span>
+            <span>expected <b>${escHtml(jsonish(entry.expected))}</b></span>
+            <span>got <b>${escHtml(jsonish(entry.actual))}</b></span>
+          </div>
+          <span class="test-note">Hidden case revealed — this is the case your solution failed.</span>`;
+      } else if (entry.reveal === "pass") {
+        // Earned reveal: click the row to inspect the hidden case.
+        revealable = true;
+        body = `<span class="test-note">Hidden case passed — click to view its data.</span>`;
+      } else {
+        body = `<span class="test-note">Hidden case — data stays sealed; only the verdict is shown.</span>`;
+      }
+      const err = entry.error
+        ? `<div class="result-error">${escHtml(String(entry.error).slice(0, 800))}</div>`
+        : "";
+      const revealAttr = revealable ? ` data-reveal-idx="${entry.index}"` : "";
+      const detail = revealable
+        ? `<div class="pill-detail">
+            <span>Input: <b>${escHtml(jsonish(entry.input))}</b></span>
+            <span>Expected/Output: <b>${escHtml(jsonish(entry.expected))}</b></span>
+          </div>`
+        : "";
+      return `<div class="result-row ${entry.passed ? "pass" : "fail"}${revealable ? " revealable" : ""}"${revealAttr}>
+          <div class="result-head"><span>${escHtml(entry.name || `Case ${entry.index + 1}`)}${revealable ? ' <span class="chev">▶</span>' : ""}</span><span class="state">${state}</span></div>
+          ${body}${detail}${err}
+        </div>`;
+    }).join("");
+  }
+
+  // Click-to-reveal for earned hidden-case details. Delegated on the two
+  // containers because their rows are re-rendered after every run.
+  for (const revealHost of [testCases, testResults]) {
+    revealHost.addEventListener("click", (ev) => {
+      const row = ev.target.closest("[data-reveal-idx]");
+      if (row) row.classList.toggle("revealed");
+    });
+  }
+
+  // --------------------------- Monaco editor ---------------------------
+  let monacoLoadPromise = null;
+  let testEditor = null;
+  let testEditorFallback = null;  // offline <textarea> stand-in
+
+  function applyTestEditorTheme() {
+    if (testEditor && window.monaco) {
+      window.monaco.editor.setTheme(
+        document.documentElement.getAttribute("data-theme") === "dark" ? "cognidsa-dark" : "cognidsa-light"
+      );
+    }
+  }
+
+  function loadScriptOnce(url) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = url;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error("Could not load " + url));
+      document.head.appendChild(s);
+    });
+  }
+
+  function getEditorValue() {
+    if (testEditor) return testEditor.getValue();
+    if (testEditorFallback) return testEditorFallback.value;
+    return "";
+  }
+
+  function setEditorValue(code) {
+    if (testEditor) { testEditor.setValue(code); return; }
+    if (testEditorFallback) testEditorFallback.value = code;
+  }
+
+  function ensureMonaco() {
+    if (monacoLoadPromise) return monacoLoadPromise;
+    monacoLoadPromise = (async () => {
+      try {
+        // XHR on file:// is blocked, so Monaco's assets come from the local
+        // FastAPI server; the blob-proxy shim keeps the editor's workers working.
+        window.MonacoEnvironment = {
+          getWorkerUrl: () => "data:text/javascript;charset=utf-8," + encodeURIComponent(
+            `self.MonacoEnvironment={baseUrl:'${MONACO_BASE}/vs/'};importScripts('${MONACO_BASE}/vs/base/worker/workerMain.js');`
+          )
+        };
+        await loadScriptOnce(MONACO_BASE + "/vs/loader.js");
+        require.config({ paths: { vs: MONACO_BASE + "/vs" } });
+        await new Promise((resolve, reject) => require(["vs/editor/editor.main"], resolve, reject));
+
+        window.monaco.editor.defineTheme("cognidsa-light", {
+          base: "vs", inherit: true,
+          rules: [{ token: "comment", foreground: "8b919c" }, { token: "keyword", foreground: "c92f00" }],
+          colors: {
+            "editor.background": "#f6f5f2",
+            "editor.lineHighlightBackground": "#efeee9",
+            "editorCursor.foreground": "#ff3d00",
+            "editorLineNumber.foreground": "#8b919c",
+            "editorLineNumber.activeForeground": "#0c0e11",
+            "editor.selectionBackground": "#ff3d0022",
+          }
+        });
+        window.monaco.editor.defineTheme("cognidsa-dark", {
+          base: "vs-dark", inherit: true,
+          rules: [{ token: "comment", foreground: "6b7280" }, { token: "keyword", foreground: "ff8a66" }],
+          colors: {
+            "editor.background": "#14171c",
+            "editor.lineHighlightBackground": "#1b1f26",
+            "editorCursor.foreground": "#ff5a2e",
+            "editorLineNumber.foreground": "#6b7280",
+            "editorLineNumber.activeForeground": "#f4f2ee",
+            "editor.selectionBackground": "#ff5a2e33",
+          }
+        });
+
+        testEditor = window.monaco.editor.create(monacoHost, {
+          value: "",
+          language: "python",
+          theme: "cognidsa-light",
+          fontFamily: "'IBM Plex Mono', 'Cascadia Code', Consolas, monospace",
+          fontSize: 13,
+          minimap: { enabled: false },
+          automaticLayout: true,
+          wordWrap: "on",
+          scrollBeyondLastLine: false,
+          renderLineHighlight: "all",
+          padding: { top: 12 },
+          tabSize: 4,
+          scrollbars: { verticalScrollbarSize: 9, horizontalScrollbarSize: 9 },
+        });
+        testEditor.addCommand(window.monaco.KeyMod.CtrlCmd | window.monaco.KeyCode.Enter, runTestSubmission);
+        applyTestEditorTheme();
+      } catch (err) {
+        monacoLoadPromise = null;
+        // Partial init: if an editor instance already exists, keep it. A
+        // failure here is usually cosmetic (e.g. a theme or command
+        // registration issue), and silently swapping in the textarea fallback would race against the live
+        // model's value — the reader would see different code than was written.
+        if (testEditor && window.monaco && window.monaco.editor) {
+          return;
+        }
+        // Offline / assets-missing fallback: an editorial-styled textarea.
+        monacoHost.innerHTML = "";
+        testEditorFallback = document.createElement("textarea");
+        testEditorFallback.className = "fallback";
+        testEditorFallback.spellcheck = false;
+        monacoHost.appendChild(testEditorFallback);
+        throw err;
+      }
+    })();
+    return monacoLoadPromise;
+  }
+
+  // --------------------------- Test actions ---------------------------
+  async function openTestWorkspace() {
+    document.body.classList.add("test-mode");
+    closeLearnerDrawer();
+    const learnerId = learnerSelect.value;
+    const concept = conceptSelect.value;
+    const problem = sessionProblemText || problemInput.value.trim();
+
+    if (!learnerId) {
+      setTestStatus("Select a learner first — the test is scored against their cognitive model.", "danger");
+      btnTestRun.disabled = true;
+      return;
+    }
+
+    setTestStatus("Building a sibling problem from your visualization…", "signal");
+    btnTestRun.disabled = true;
+    testVerdict.style.display = "none";
+    testResults.classList.add("hidden-empty");
+
+    try {
+      const data = await window.cogniDSA.startTestSession(learnerId, concept, problem);
+      testSession = data;
+      testAttemptsUsed = data.attempts_used || 0;
+      testMaxAttempts = data.max_attempts || 3;
+
+      testTitle.textContent = data.title || "Coding test";
+      testProblem.textContent = data.problem || "";
+      entryFunctionLabel.textContent = "Solution — implement " + (data.entry_function || "the required") + "()";
+      renderCaseChips(null);
+      updateAttempts();
+      setTestStatus(data.offline
+        ? "LLM offline — loaded a verified template test for this concept."
+        : "Write your solution, then run it against the test cases.");
+      btnTestRun.disabled = false;
+
+      try {
+        await ensureMonaco();
+        // Seed the starter code only into an EMPTY editor: never clobber code
+        // the learner (or an automation client) already wrote while Monaco was
+        // still loading.
+        if (!getEditorValue().trim()) {
+          setEditorValue(data.starter_code || "");
+        }
+        applyTestEditorTheme();
+      } catch (monacoErr) {
+        console.warn("Monaco unavailable, using textarea fallback:", monacoErr);
+        if (!getEditorValue().trim()) {
+          setEditorValue(data.starter_code || "");
+        }
+      }
+    } catch (err) {
+      setTestStatus("Could not build the test: " + (err.message || err), "danger");
+    }
+  }
+
+  async function runTestSubmission() {
+    if (!testSession || btnTestRun.disabled) return;
+    btnTestRun.disabled = true;
+    setTestStatus("Running 5 test cases…", "signal");
+    testResults.classList.add("hidden-empty");
+
+    const learnerId = learnerSelect.value;
+    const concept = conceptSelect.value;
+    const code = getEditorValue();
+
+    try {
+      const res = await window.cogniDSA.evaluateTestSubmission({
+        learner_id: learnerId,
+        concept: concept,
+        suite_id: testSession.suite_id,
+        code: code,
+      });
+
+      if (res.status === "rejected") {
+        renderResults([]);
+        setTestStatus(
+          "Submission rejected by the safety gate: " + (res.safety_violations || []).slice(0, 3).join("; ") +
+          " — remove restricted calls and run again.", "danger"
+        );
+        testVerdict.style.display = "none";
+        return;
+      }
+
+      testAttemptsUsed = res.attempts_used || 0;
+      renderCaseChips(res.results);
+      renderResults(res.results);
+      setTestVerdict(res);
+      updateAttempts();
+
+      const allPassed = res.all_passed;
+      const scored = res.status === "scored";
+      const failedN = res.results.filter(r => !r.passed).length;
+      let line;
+      if (scored) {
+        line = allPassed
+          ? `All ${res.results.length} cases passed — misconception ${res.misconception_id} weakened by ${Math.abs(res.misconception_delta)}%. ${Math.max(0, res.max_attempts - testAttemptsUsed)} scored attempt(s) left.`
+          : `${failedN} case(s) failed — misconception ${res.misconception_id} strengthened by ${res.misconception_delta}%. ${Math.max(0, res.max_attempts - testAttemptsUsed)} scored attempt(s) left.`;
+      } else {
+        line = allPassed
+          ? "All cases passed — attempt limit reached, so this run is feedback only."
+          : `${failedN} case(s) failed — attempt limit reached, so this run is feedback only.`;
+      }
+      setTestStatus(line, allPassed ? "ok" : "danger");
+
+      if (res.clm_state && window.onChatCLMUpdated) window.onChatCLMUpdated(res.clm_state);
+      else if (learnerId) loadLearnerConcepts(learnerId);
+    } catch (err) {
+      setTestStatus("Evaluation failed: " + (err.message || err), "danger");
+    } finally {
+      btnTestRun.disabled = false;
+    }
+  }
+
+  btnTakeTest.addEventListener("click", openTestWorkspace);
+  btnTestRun.addEventListener("click", runTestSubmission);
+
+  btnNewSession.addEventListener("click", leaveWorkspace);
+
+  btnRun.addEventListener("click", async () => {
+    const learnerId = learnerSelect.value;
+    const concept = conceptSelect.value;
+    const problem = problemInput.value.trim();
+
+    if (!problem) {
+      statusBox.textContent = "Error: Please enter a problem statement.";
+      statusBox.style.color = "var(--danger)";
+      statusBox.style.borderLeftColor = "var(--danger)";
+      return;
+    }
+
+    btnRun.disabled = true;
+    statusBox.style.color = "var(--ink-3)";
+    statusBox.style.borderLeftColor = "var(--signal)";
+    const startedAt = Date.now();
+    const tick = setInterval(() => {
+      const s = Math.round((Date.now() - startedAt) / 1000);
+      statusBox.textContent = `Tracing the algorithm… ${s}s (complex problems can take a minute)`;
+    }, 1000);
+    statusBox.textContent = "Tracing the algorithm… 0s";
+
+    try {
+      const result = await window.cogniDSA.runSession(learnerId, concept, problem);
+
+      if (result.rejected) {
+        statusBox.textContent = "Not a valid DSA problem: " + (result.rejection_reason || "try rephrasing it.");
+        statusBox.style.color = "var(--danger)";
+        statusBox.style.borderLeftColor = "var(--danger)";
+      } else if (result.output_path) {
+        statusBox.textContent = "Trace ready.";
+        statusBox.style.color = "var(--ok)";
+        statusBox.style.borderLeftColor = "var(--ok)";
+
+        vizFrame.onload = () => {
+          try {
+            const win = vizFrame.contentWindow;
+            if (win) {
+              win.onEvidenceEvent = async (payload) => {
+                const currentLearner = learnerSelect.value;
+                const currentConcept = conceptSelect.value;
+                if (!currentLearner) return;
+
+                if (payload.evidence_type === "chat_confusion") {
+                  const res = await window.cogniDSA.logChatEvidence({
+                    learner_id: currentLearner,
+                    concept: currentConcept,
+                    user_prompt: payload.user_prompt,
+                    step_index: payload.step_index,
+                    misconception_id: payload.misconception_id || null,
+                    is_resolved: payload.is_resolved
+                  });
+                  if (res && res.clm_state) window.onChatCLMUpdated(res.clm_state);
+                  else loadLearnerConcepts(currentLearner);
+                } else if (payload.evidence_type === "viz_hesitation") {
+                  const res = await window.cogniDSA.logHesitationEvidence({
+                    learner_id: currentLearner,
+                    concept: currentConcept,
+                    event_type: payload.event_type,
+                    step_index: payload.step_index,
+                    dwell_time_ms: payload.dwell_time_ms,
+                    misconception_id: payload.misconception_id || null,
+                    interaction_sequence: [payload.event_type]
+                  });
+                  if (res && res.clm_state) window.onChatCLMUpdated(res.clm_state);
+                  else loadLearnerConcepts(currentLearner);
+                }
+              };
+            }
+          } catch (e) { console.warn("Could not attach evidence bridge:", e); }
+          tellFrameTheme();
+        };
+
+        enterWorkspace(result.output_path);
+        if (learnerId) loadLearnerConcepts(learnerId);
+      } else {
+        statusBox.textContent = "Session finished with no visualization.";
+      }
+    } catch (err) {
+      statusBox.textContent = "Error: " + err.message;
+      statusBox.style.color = "var(--danger)";
+      statusBox.style.borderLeftColor = "var(--danger)";
+    } finally {
+      clearInterval(tick);
+      btnRun.disabled = false;
+    }
+  });
+
+  // ------------------------------ Init ------------------------------
+  loadLearners();
+  setTimeout(() => { try { document.getElementById('problemInput').focus(); } catch (e) {} }, 80);
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT')) {
+      try { t.focus(); } catch (err) {}
+    }
+  }, true);
+</script>
+
+<!-- Hero figure: the CogniDSA type-sort dune (hairline kernel, unchanged) -->
+<script src="hero/hairline-kernel.js"></script>
+<script>
+  window.hairline = function (figure) { window.__heroFigure = figure; };
+</script>
+<script src="hero/hairline-cognidsa.js"></script>
+<script>
+  (function () {
+    var stage = document.getElementById("heroStage");
+    var figure = window.__heroFigure;
+    if (!stage || !figure || !window.HL) return;
+
+    HL.inject(document);
+    stage.setAttribute("data-hairline", figure.name);
+    stage.setAttribute("role", "img");
+    stage.setAttribute("aria-label", figure.means);
+
+    var svg = HL.mk("svg", { viewBox: "0 0 400 320", "aria-hidden": "true" }, stage);
+    var out = document.getElementById("heroRead");
+    var text = "rest";
+    var read = {
+      get textContent() { return text; },
+      set textContent(v) { text = v == null ? "" : String(v); if (out) out.textContent = text; }
+    };
+
+    figure.mount({ stage: stage, svg: svg, read: read }, 2.2);
+    if (out) out.textContent = text;
+
+    // The lap a stranger sees with no hand on the page; a real pointer takes over.
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      var lap = HL.tour(stage, figure.tour, null);
+      var hand = function () {
+        lap.stop();
+        stage.removeEventListener("pointermove", hand);
+        stage.removeEventListener("pointerdown", hand);
+      };
+      stage.addEventListener("pointermove", hand);
+      stage.addEventListener("pointerdown", hand);
+    }
+  })();
+</script>
+
+</body>
+</html>

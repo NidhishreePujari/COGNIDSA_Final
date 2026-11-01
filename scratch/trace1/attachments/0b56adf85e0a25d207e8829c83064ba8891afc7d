@@ -1,0 +1,271 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: coding_test_phase.spec.js >> Coding test phase end-to-end: unlock -> solve -> pass lowers -> fail raises
+- Location: tests\e2e\coding_test_phase.spec.js:95:1
+
+# Error details
+
+```
+Error: expect(locator).toBeAttached() failed
+
+Locator: locator('#vizFrame').contentFrame().locator('#chatPanel')
+Expected: attached
+Timeout: 280000ms
+Error: element(s) not found
+
+Call log:
+  - Expect "toBeAttached" locator('#vizFrame').contentFrame().locator('#chatPanel') with timeout 280000ms
+  - waiting for locator('#vizFrame').contentFrame().locator('#chatPanel')
+
+```
+
+```yaml
+- banner:
+  - text: CogniDSA.
+  - button "e2e_tester"
+  - text: ● Active
+  - button "Full profile"
+  - text: No session
+  - button "Tutor"
+  - button "◑"
+- main:
+  - text: Adaptive algorithm studio
+  - heading "Watch the algorithm think." [level=1]:
+    - text: Watch the algorithm
+    - emphasis: think.
+  - paragraph: Paste a problem. Trace it line by line, see the state change at every step, and ask the tutor why — at the exact step you got stuck.
+  - img "Eight proportional type sorts carry the CogniDSA wordmark as solid isometric letters; the pointer lifts them in a dune.": rest
+  - text: Problem statement
+  - textbox "Problem statement":
+    - /placeholder: "e.g. Given an array of integers, sort it in ascending order using bubble sort. Example: [3, 1, 2] → [1, 2, 3]."
+    - text: "Compute base raised to an integer exponent using recursion. Example: power(2, 10) -> 1024."
+  - text: Tracing the algorithm… 279s (complex problems can take a minute) Concept
+  - combobox "Concept":
+    - option "Recursion" [selected]
+    - option "Sorting"
+    - option "Arrays / Two-pointer"
+  - text: Learner
+  - combobox "Learner":
+    - option "Anonymous"
+    - option "e2e_test_learner"
+    - option "e2e_tester" [selected]
+  - text: Add a learner
+  - textbox "Add a learner":
+    - /placeholder: Learner ID
+  - button "Add"
+  - button "Generate visualization →" [disabled]
+  - paragraph: The trace adapts to the learner's cognitive model. Every step is scrubbable. Press Space to play once it loads.
+```
+
+# Test source
+
+```ts
+  35  |  *   unlocks -> open the test -> write a correct solution in the (Monaco) editor
+  36  |  *   -> run tests -> verdict lowers the misconception -> wrong solution raises it.
+  37  |  *
+  38  |  * COGNIDSA_TEST_TEMPLATE=1 (set below, inherited by the spawned Python server)
+  39  |  * makes /test/start serve the hand-verified concept template, and
+  40  |  * COGNIDSA_SESSION_TEMPLATE=1 makes /session render the real tracer/explainer/
+  41  |  * renderer pipeline on that reference solution without the LLM codegen — so
+  42  |  * both sides of the flow are deterministic.
+  43  |  */
+  44  | test.describe.configure({ retries: 1 });
+  45  | 
+  46  | const GOOD_POWER = 'def power(b, e):\n    if e == 0:\n        return 1\n    return b * power(b, e - 1)\n';
+  47  | const BAD_POWER = 'def power(b, e):\n    return b * e\n';
+  48  | 
+  49  | /**
+  50  |  * Write a solution through the APP's own setEditorValue/getEditorValue helpers
+  51  |  * (top-level functions in index.html) and RE-WRITE until the round-trip reads
+  52  |  * back exactly what we sent. The editor surface can upgrade from "nothing" to
+  53  |  * "Monaco" (or the fallback) while openTestWorkspace is still finishing, so a
+  54  |  * single write can land on the wrong surface.
+  55  |  */
+  56  | async function writeSolution(win, code) {
+  57  |   await expect
+  58  |     .poll(async () => {
+  59  |       await win.evaluate((c) => window.setEditorValue(c), code);
+  60  |       return win.evaluate(() => window.getEditorValue());
+  61  |     }, { timeout: 30000, intervals: [250, 500, 1000] })
+  62  |     .toBe(code);
+  63  | }
+  64  | 
+  65  | async function waitForServer(url = 'http://127.0.0.1:8765/health', maxAttempts = 40) {
+  66  |   for (let i = 0; i < maxAttempts; i++) {
+  67  |     const ok = await new Promise((resolve) => {
+  68  |       const req = http.get(url, (res) => resolve(res.statusCode === 200));
+  69  |       req.on('error', () => resolve(false));
+  70  |       req.setTimeout(800, () => { req.destroy(); resolve(false); });
+  71  |     });
+  72  |     if (ok) return true;
+  73  |     await new Promise((r) => setTimeout(r, 500));
+  74  |   }
+  75  |   return false;
+  76  | }
+  77  | 
+  78  | function postJson(urlPath, body) {
+  79  |   return new Promise((resolve, reject) => {
+  80  |     const payload = JSON.stringify(body);
+  81  |     const req = http.request(`http://127.0.0.1:8765${urlPath}`, {
+  82  |       method: 'POST',
+  83  |       headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
+  84  |     }, (res) => {
+  85  |       let data = '';
+  86  |       res.on('data', (c) => data += c);
+  87  |       res.on('end', () => resolve(res.statusCode < 400 ? JSON.parse(data || '{}') : Promise.reject(data)));
+  88  |     });
+  89  |     req.on('error', reject);
+  90  |     req.write(payload);
+  91  |     req.end();
+  92  |   });
+  93  | }
+  94  | 
+  95  | test('Coding test phase end-to-end: unlock -> solve -> pass lowers -> fail raises', async () => {
+  96  |   test.setTimeout(420000);
+  97  |   freeServerPort();
+  98  | 
+  99  |   const app = await electron.launch({
+  100 |     args: [path.join(__dirname, '../../main.js')],
+  101 |     env: {
+  102 |       ...process.env,
+  103 |       COGNIDSA_NO_BROWSER: '1',
+  104 |       COGNIDSA_TEST_TEMPLATE: '1',
+  105 |       COGNIDSA_SESSION_TEMPLATE: '1',
+  106 |     },
+  107 |   });
+  108 | 
+  109 |   const win = await app.firstWindow();
+  110 |   win.on('pageerror', (e) => console.log('PAGE_ERROR:', e.message));
+  111 |   await win.waitForLoadState('domcontentloaded');
+  112 |   await expect(waitForServer()).resolves.toBe(true);
+  113 | 
+  114 |   // A named learner so the test is scored against their model.
+  115 |   await win.fill('#newLearnerInput', 'e2e_tester');
+  116 |   await win.click('#btnCreateLearner');
+  117 |   await expect(win.locator('#learnerSelect option', { hasText: 'e2e_tester' })).toHaveCount(1);
+  118 | 
+  119 |   // Seed an active misconception like a chat/viz phase would, so the test
+  120 |   // verdict has something real to weaken/strengthen.
+  121 |   await postJson('/evidence/chat', {
+  122 |     learner_id: 'e2e_tester',
+  123 |     concept: 'recursion',
+  124 |     user_prompt: 'why does my recursion never stop running forever',
+  125 |     misconception_id: 'REC-01',
+  126 |     severity: 'medium',
+  127 |   });
+  128 | 
+  129 |   await win.fill('#problemInput', 'Compute base raised to an integer exponent using recursion. Example: power(2, 10) -> 1024.');
+  130 |   await win.selectOption('#conceptSelect', 'recursion');
+  131 |   await win.click('#btnRun');
+  132 | 
+  133 |   // Visualization must load before we can finish it.
+  134 |   const frame = win.frameLocator('#vizFrame');
+> 135 |   await expect(frame.locator('#chatPanel')).toBeAttached({ timeout: 280000 });
+      |                                             ^ Error: expect(locator).toBeAttached() failed
+  136 |   await expect(win.locator('#btnTakeTest')).toBeVisible();
+  137 |   await expect(win.locator('#btnTakeTest')).toBeDisabled();
+  138 | 
+  139 |   // Speed up playback and ride it to the last step; the frame then posts
+  140 |   // cognidsa:viz-complete and unlocks the CTA.
+  141 |   await frame.locator('#speedSel, #speed').selectOption('120');
+  142 |   await frame.locator('#btnPlay').click();
+  143 |   await expect(win.locator('#btnTakeTest')).toBeEnabled({ timeout: 120000 });
+  144 |   await win.screenshot({ path: 'test-proof/screenshots/23_test_gate_unlocked.png', animations: 'disabled', caret: 'hide' });
+  145 | 
+  146 |   // --- Open the test phase ---
+  147 |   await win.click('#btnTakeTest');
+  148 |   await expect(win.locator('#testScreen')).toBeVisible();
+  149 |   await expect(win.locator('#testTitle')).toContainText('Recursive integer power', { timeout: 30000 });
+  150 |   await expect(win.locator('#testCases .case-example')).toHaveCount(2);
+  151 |   await expect(win.locator('#testCases .case-pill')).toHaveCount(3);
+  152 |   await expect(win.locator('#testCases .case-pill .state', { hasText: 'hidden' })).toHaveCount(3);
+  153 |   // Public cases render LeetCode-style: Input / Output / Explanation.
+  154 |   const firstExample = win.locator('#testCases .case-example').first();
+  155 |   await expect(firstExample).toContainText('Input:');
+  156 |   await expect(firstExample).toContainText('Expected/Output:');
+  157 |   await expect(firstExample).toContainText('Explanation:');
+  158 |   await expect(win.locator('#attemptLabel')).toHaveText('0 / 3');
+  159 | 
+  160 |   // Write the solution through the app's own editor helpers and verify the
+  161 |   // round-trip before running (race-proof against Monaco/fallback mismatch).
+  162 |   await expect.poll(
+  163 |     () => win.evaluate(() => !!(window.setEditorValue && window.getEditorValue)),
+  164 |     { timeout: 20000 }
+  165 |   ).toBe(true);
+  166 |   await writeSolution(win, GOOD_POWER);
+  167 | 
+  168 |   // --- Correct submission: all 5 pass, misconception weakened ---
+  169 |   await win.click('#btnTestRun');
+  170 |   await expect(win.locator('#testResults .result-row')).toHaveCount(5, { timeout: 120000 });
+  171 |   await expect(win.locator('#testResults .result-row.pass')).toHaveCount(5);
+  172 |   // The side panel mirrors the verdicts: 2 example cards + 3 hidden pills pass.
+  173 |   await expect(win.locator('#testCases .case-example.pass')).toHaveCount(2);
+  174 |   await expect(win.locator('#testCases .case-pill.pass')).toHaveCount(3);
+  175 |   await expect(win.locator('#attemptLabel')).toHaveText('1 / 3');
+  176 |   await expect(win.locator('#testStatus')).toContainText('passed');
+  177 |   await expect(win.locator('#testVerdict')).toBeVisible();
+  178 |   const verdictPass = await win.locator('#testVerdict').innerText();
+  179 |   expect(verdictPass).toMatch(/-|↓/);
+  180 |   await win.screenshot({ path: 'test-proof/screenshots/23_test_passed.png', animations: 'disabled', caret: 'hide' });
+  181 | 
+  182 |   // Full pass earns the LeetCode-style hidden-case reveal: every hidden case
+  183 |   // is click-to-reveal, and clicking one shows its input/expected data.
+  184 |   await expect(win.locator('#testCases .case-pill.revealable')).toHaveCount(3);
+  185 |   await expect(win.locator('#testResults .result-row.revealable')).toHaveCount(3);
+  186 |   await win.locator('#testCases .case-pill.revealable').first().click();
+  187 |   await expect(win.locator('#testCases .case-pill.revealed')).toHaveCount(1);
+  188 |   await expect(win.locator('#testCases .case-pill.revealed .pill-detail')).toContainText('Input:');
+  189 | 
+  190 |   // --- Wrong submission: fails hidden cases, misconception strengthened ---
+  191 |   await writeSolution(win, BAD_POWER);
+  192 | 
+  193 |   await win.click('#btnTestRun');
+  194 |   await expect(win.locator('#testResults .result-row.fail').first()).toBeVisible({ timeout: 120000 });
+  195 |   await expect(win.locator('#attemptLabel')).toHaveText('2 / 3');
+  196 |   await expect(win.locator('#testStatus')).toContainText('failed');
+  197 | 
+  198 |   // Regression (scroll fix): the side panel must stay clipped to its grid row
+  199 |   // and scroll INTERNALLY once submission content (verdict + status) lands.
+  200 |   // The old grid blowout let the panel grow to its content height past the
+  201 |   // viewport, where body's overflow:hidden clipped it and no scrollbar could
+  202 |   // ever engage.
+  203 |   const sideScroll = await win.evaluate(() => {
+  204 |     const side = document.querySelector('.test-side');
+  205 |     if (!side) return null;
+  206 |     const rect = side.getBoundingClientRect();
+  207 |     // Fling to the bottom and back to prove the scroller actually moves.
+  208 |     const probe = side.scrollTop;
+  209 |     side.scrollTop = 100000;
+  210 |     const moved = side.scrollTop;
+  211 |     side.scrollTop = probe;
+  212 |     return {
+  213 |       overflowY: getComputedStyle(side).overflowY,
+  214 |       withinViewport: rect.bottom <= window.innerHeight + 1,
+  215 |       hasOverflow: side.scrollHeight > side.clientHeight,
+  216 |       scrollEngages: moved > 0,
+  217 |     };
+  218 |   });
+  219 |   expect(sideScroll.overflowY).toBe('auto');
+  220 |   expect(sideScroll.withinViewport).toBe(true);
+  221 |   if (sideScroll.hasOverflow) expect(sideScroll.scrollEngages).toBe(true);
+  222 | 
+  223 |   // LeetCode pattern for hidden failures: the FIRST failing hidden case is
+  224 |   // auto-revealed with its input/expected/got, while the other two hidden
+  225 |   // cases stay sealed (no reveal affordance, no data).
+  226 |   await expect(win.locator('#testCases .case-example.fail')).toHaveCount(3); // 2 visible + 1 revealed hidden
+  227 |   const revealedHidden = win.locator('#testCases .case-example.fail', { hasText: 'Case 3' });
+  228 |   await expect(revealedHidden).toHaveCount(1);
+  229 |   await expect(revealedHidden).toContainText('Got:');
+  230 |   await expect(win.locator('#testCases .case-pill')).toHaveCount(2);
+  231 |   await expect(win.locator('#testCases .case-pill.revealable')).toHaveCount(0);
+  232 |   await expect(win.locator('#testCases .case-pill', { hasText: 'hidden, ✗' })).toHaveCount(2);
+  233 |   // The results panel mirrors the reveal for the failing hidden case.
+  234 |   await expect(
+  235 |     win.locator('#testResults .result-row.fail', { hasText: 'Case 3' })
+```

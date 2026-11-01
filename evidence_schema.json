@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cognidsa.org/schemas/evidence_schema.json",
+  "title": "CogniDSA Evidence Schema",
+  "description": "JSON Schema defining four distinct evidence event types captured during learner interaction in CogniDSA.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/code_error" },
+    { "$ref": "#/$defs/quiz_error" },
+    { "$ref": "#/$defs/chat_confusion" },
+    { "$ref": "#/$defs/viz_hesitation" }
+  ],
+  "$defs": {
+    "code_error": {
+      "type": "object",
+      "title": "Code Error Evidence",
+      "description": "Evidence generated when a learner's code produces syntax, runtime, or logical errors during execution or codegen retry cycles.",
+      "x-producing-component": {
+        "status": "producible",
+        "producing_pipeline_component": "codegen retry/failure count (e.g., codegen node retry loop in graph.py/nodes.py)"
+      },
+      "properties": {
+        "evidence_type": {
+          "type": "string",
+          "const": "code_error",
+          "description": "Discriminator property identifying the evidence payload as a code error."
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique identifier of the learner."
+        },
+        "concept": {
+          "type": "string",
+          "enum": [
+            "recursion",
+            "sorting",
+            "arrays_two_pointer"
+          ],
+          "description": "Algorithm family concept associated with the problem."
+        },
+        "misconception_id": {
+          "type": "string",
+          "pattern": "^(REC|SORT|ARR)-\\d{2}$",
+          "description": "Taxonomy misconception identifier assigned to this error signature (e.g., 'REC-01', 'SORT-02', 'ARR-01')."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 UTC timestamp of evidence event occurrence."
+        },
+        "error_signature": {
+          "type": "string",
+          "description": "Raw or normalized error stack trace, exception class, or AST anomaly signature."
+        },
+        "retry_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of retries attempted during code generation or execution."
+        },
+        "execution_phase": {
+          "type": "string",
+          "enum": [
+            "codegen_retry",
+            "runtime_error",
+            "safety_failure",
+            "assertion_failure"
+          ],
+          "description": "Pipeline execution phase where the error occurred."
+        }
+      },
+      "required": [
+        "evidence_type",
+        "learner_id",
+        "concept",
+        "misconception_id",
+        "timestamp",
+        "error_signature",
+        "retry_count",
+        "execution_phase"
+      ],
+      "additionalProperties": false
+    },
+    "viz_hesitation": {
+      "type": "object",
+      "title": "Visualization Hesitation Evidence",
+      "description": "Evidence captured from learner playback interaction patterns with animated visualization controls.",
+      "x-producing-component": {
+        "status": "producible",
+        "producing_pipeline_component": "template's existing play/pause/step/replay events (currently fired in template.html but not logged)"
+      },
+      "properties": {
+        "evidence_type": {
+          "type": "string",
+          "const": "viz_hesitation",
+          "description": "Discriminator property identifying the evidence payload as visualization hesitation."
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique identifier of the learner."
+        },
+        "concept": {
+          "type": "string",
+          "enum": [
+            "recursion",
+            "sorting",
+            "arrays_two_pointer"
+          ],
+          "description": "Algorithm family concept associated with the visualization."
+        },
+        "misconception_id": {
+          "type": ["string", "null"],
+          "description": "Associated taxonomy misconception ID if hesitation maps to a known step, or null if unclassified."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 UTC timestamp of event occurrence."
+        },
+        "event_type": {
+          "type": "string",
+          "enum": [
+            "pause",
+            "step_back",
+            "replay",
+            "speed_decrease",
+            "step_jump"
+          ],
+          "description": "Visualization control event trigger type."
+        },
+        "step_index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Visualization trace frame index where interaction occurred."
+        },
+        "dwell_time_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Duration spent paused or hesitating on the current visualization step in milliseconds."
+        },
+        "interaction_sequence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Recent sequence of visualization interaction events leading up to this point."
+        }
+      },
+      "required": [
+        "evidence_type",
+        "learner_id",
+        "concept",
+        "timestamp",
+        "event_type",
+        "step_index",
+        "dwell_time_ms"
+      ],
+      "additionalProperties": false
+    },
+    "quiz_error": {
+      "type": "object",
+      "title": "Quiz Error Evidence",
+      "description": "Evidence captured when a learner submits an incorrect answer on a diagnostic concept check quiz.",
+      "x-producing-component": {
+        "status": "requires new component",
+        "producing_pipeline_component": "requires new component (not yet producible in current pipeline; built in later phases)"
+      },
+      "properties": {
+        "evidence_type": {
+          "type": "string",
+          "const": "quiz_error",
+          "description": "Discriminator property identifying the evidence payload as a quiz error."
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique identifier of the learner."
+        },
+        "concept": {
+          "type": "string",
+          "enum": [
+            "recursion",
+            "sorting",
+            "arrays_two_pointer"
+          ],
+          "description": "Algorithm family concept assessed by the quiz."
+        },
+        "misconception_id": {
+          "type": "string",
+          "pattern": "^(REC|SORT|ARR)-\\d{2}$",
+          "description": "Target misconception ID associated with the incorrect option chosen."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 UTC timestamp of quiz submission."
+        },
+        "quiz_id": {
+          "type": "string",
+          "description": "Unique identifier of the quiz module."
+        },
+        "question_id": {
+          "type": "string",
+          "description": "Unique identifier of the specific quiz question."
+        },
+        "selected_option": {
+          "type": "string",
+          "description": "Option key selected by the learner."
+        },
+        "correct_option": {
+          "type": "string",
+          "description": "Option key corresponding to the correct answer."
+        },
+        "response_time_ms": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Time elapsed in milliseconds before option submission."
+        }
+      },
+      "required": [
+        "evidence_type",
+        "learner_id",
+        "concept",
+        "misconception_id",
+        "timestamp",
+        "quiz_id",
+        "question_id",
+        "selected_option",
+        "correct_option",
+        "response_time_ms"
+      ],
+      "additionalProperties": false
+    },
+    "chat_confusion": {
+      "type": "object",
+      "title": "Chat Confusion Evidence",
+      "description": "Evidence extracted from learner chat messages indicating confusion, misconception, or help requests.",
+      "x-producing-component": {
+        "status": "requires new component",
+        "producing_pipeline_component": "requires new component (not yet producible in current pipeline; built in later phases)"
+      },
+      "properties": {
+        "evidence_type": {
+          "type": "string",
+          "const": "chat_confusion",
+          "description": "Discriminator property identifying the evidence payload as chat confusion."
+        },
+        "learner_id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Unique identifier of the learner."
+        },
+        "concept": {
+          "type": "string",
+          "enum": [
+            "recursion",
+            "sorting",
+            "arrays_two_pointer"
+          ],
+          "description": "Algorithm family concept discussed."
+        },
+        "misconception_id": {
+          "type": ["string", "null"],
+          "description": "Inferred misconception ID from classifier/NLP analysis, or null if ambiguous."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 UTC timestamp of chat message."
+        },
+        "message_id": {
+          "type": "string",
+          "description": "Unique identifier of the chat message."
+        },
+        "user_prompt": {
+          "type": "string",
+          "description": "Raw text of the learner chat prompt expressing confusion."
+        },
+        "confusion_category": {
+          "type": "string",
+          "enum": [
+            "conceptual_gap",
+            "syntax_doubt",
+            "visualization_mismatch",
+            "unexpected_output"
+          ],
+          "description": "Categorized nature of the user's confusion."
+        },
+        "sentiment_score": {
+          "type": "number",
+          "minimum": -1.0,
+          "maximum": 1.0,
+          "description": "Sentiment score indicating confidence level (-1.0 highly confused/frustrated to 1.0 clear/confident)."
+        }
+      },
+      "required": [
+        "evidence_type",
+        "learner_id",
+        "concept",
+        "timestamp",
+        "message_id",
+        "user_prompt",
+        "confusion_category"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

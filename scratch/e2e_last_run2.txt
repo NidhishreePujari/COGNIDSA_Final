@@ -1,0 +1,65 @@
+﻿
+Running 1 test using 1 worker
+
+
+  x  1 [chromium] ΓÇ║ tests\e2e\coding_test_phase.spec.js:95:1 ΓÇ║ Coding test phase end-to-end: unlock -> solve -> pass lowers -> fail raises (20.0s)
+
+  x  2 [chromium] ΓÇ║ tests\e2e\coding_test_phase.spec.js:95:1 ΓÇ║ Coding test phase end-to-end: unlock -> solve -> pass lowers -> fail raises (retry #1) (19.7s)
+
+
+  1) [chromium] ΓÇ║ tests\e2e\coding_test_phase.spec.js:95:1 ΓÇ║ Coding test phase end-to-end: unlock -> solve -> pass lowers -> fail raises 
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('#testCases .case-pill').filter({ hasText: 'hidden, Γ£ù' })
+    Expected: 2
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('#testCases .case-pill').filter({ hasText: 'hidden, Γ£ù' }) with timeout 5000ms
+      - waiting for locator('#testCases .case-pill').filter({ hasText: 'hidden, Γ£ù' })
+        14 ├ù locator resolved to 1 element
+           - unexpected value "1"
+
+
+      230 |   await expect(win.locator('#testCases .case-pill')).toHaveCount(2);
+      231 |   await expect(win.locator('#testCases .case-pill.revealable')).toHaveCount(0);
+    > 232 |   await expect(win.locator('#testCases .case-pill', { hasText: 'hidden, Γ£ù' })).toHaveCount(2);
+          |                                                                                ^
+      233 |   // The results panel mirrors the reveal for the failing hidden case.
+      234 |   await expect(
+      235 |     win.locator('#testResults .result-row.fail', { hasText: 'Case 3' })
+        at C:\Users\nidhi\OneDrive\Documents\CogniDSA_EnhancedUI\EnhancedUI_CogniDSA\tests\e2e\coding_test_phase.spec.js:232:80
+
+    Error Context: test-results\coding_test_phase-Coding-t-d91b9---pass-lowers---fail-raises-chromium\error-context.md
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('#testCases .case-pill').filter({ hasText: 'hidden, Γ£ù' })
+    Expected: 2
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('#testCases .case-pill').filter({ hasText: 'hidden, Γ£ù' }) with timeout 5000ms
+      - waiting for locator('#testCases .case-pill').filter({ hasText: 'hidden, Γ£ù' })
+        14 ├ù locator resolved to 1 element
+           - unexpected value "1"
+
+
+      230 |   await expect(win.locator('#testCases .case-pill')).toHaveCount(2);
+      231 |   await expect(win.locator('#testCases .case-pill.revealable')).toHaveCount(0);
+    > 232 |   await expect(win.locator('#testCases .case-pill', { hasText: 'hidden, Γ£ù' })).toHaveCount(2);
+          |                                                                                ^
+      233 |   // The results panel mirrors the reveal for the failing hidden case.
+      234 |   await expect(
+      235 |     win.locator('#testResults .result-row.fail', { hasText: 'Case 3' })
+        at C:\Users\nidhi\OneDrive\Documents\CogniDSA_EnhancedUI\EnhancedUI_CogniDSA\tests\e2e\coding_test_phase.spec.js:232:80
+
+    Error Context: test-results\coding_test_phase-Coding-t-d91b9---pass-lowers---fail-raises-chromium-retry1\error-context.md
+
+  1 failed
+    [chromium] ΓÇ║ tests\e2e\coding_test_phase.spec.js:95:1 ΓÇ║ Coding test phase end-to-end: unlock -> solve -> pass lowers -> fail raises 

@@ -1,0 +1,50 @@
+{
+  "name": "cognidsa-desktop",
+  "version": "1.0.0",
+  "description": "CogniDSA Animated Algorithm Visualizer Electron App Shell",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:server": "uv run python build_server.py",
+    "dist": "electron-builder",
+    "test:e2e": "playwright test"
+  },
+  "build": {
+    "appId": "com.cognidsa.desktop",
+    "productName": "CogniDSA Desktop",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "hero/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "dist/cognidsa-server.exe",
+        "to": "cognidsa-server/cognidsa-server.exe"
+      }
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    }
+  },
+  "keywords": [
+    "cognidsa",
+    "dsa",
+    "visualization",
+    "electron"
+  ],
+  "author": "CogniDSA Team",
+  "license": "MIT",
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "monaco-editor": "^0.52.2"
+  }
+}

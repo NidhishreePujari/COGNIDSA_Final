@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<script>
+  // Apply the saved theme before styles render to avoid a flash.
+  try {
+    var savedTheme = localStorage.getItem("dsa-theme");
+    if (savedTheme === "light" || savedTheme === "dark") {
+      document.documentElement.setAttribute("data-theme", savedTheme);
+    }
+  } catch (e) {}
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSA Trace Visualizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  /* ============================== Tokens ============================== */
+  :root {
+    --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --font-ui: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
+    --font-read: "Instrument Serif", Georgia, "Times New Roman", serif;
+    --anim-dur: 0.5s;
+  }
+
+  :root[data-theme="light"] {
+    --paper: #f6f5f2;
+    --paper-0: #ffffff;
+    --paper-2: #efeee9;
+    --ink: #0c0e11;
+    --ink-2: #555b66;
+    --ink-3: #8b919c;
+    --rule: #0c0e11;
+    --rule-soft: #d8d6cf;
+    --signal: #ff3d00;
+    --signal-strong: #c92f00;
+    --signal-wash: rgba(255, 61, 0, 0.08);
+    --on-signal: #ffffff;
+    --ok: #0f7b4f;
+    --warn: #b45309;
+    --danger: #c81e1e;
+    --shadow: 0 18px 50px rgba(20, 18, 12, 0.14);
+    color-scheme: light;
+  }
+
+  :root[data-theme="dark"] {
+    --paper: #0c0e11;
+    --paper-0: #14171c;
+    --paper-2: #1b1f26;
+    --ink: #f4f2ee;
+    --ink-2: #a8aeb8;
+    --ink-3: #6b7280;
+    --rule: #f4f2ee;
+    --rule-soft: #2a2f37;
+    --signal: #ff5a2e;
+    --signal-strong: #ff8a66;
+    --signal-wash: rgba(255, 90, 46, 0.12);
+    --on-signal: #14171c;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  button { font-family: inherit; }
+
+  .eyebrow {
+    font-family: var(--font-ui);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  /* ============================== Shell ============================== */
+  .app {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  /* ------------------------------ Top bar ---------------------------- */
+  .topbar {
+    flex: none;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper-0);
+  }
+
+  .brand {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .brand span { color: var(--signal); }
+
+  .doc-title {
+    font-family: var(--font-ui);
+    font-size: 12px;
+    color: var(--ink-2);
+    max-width: 46ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-left: 18px;
+    border-left: 1px solid var(--rule-soft);
+  }
+
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .mss {
+    font-family: var(--font-ui);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 7px;
+    border: 1px solid currentColor;
+    display: none;
+  }
+  .mss.low { color: var(--ok); }
+  .mss.moderate { color: var(--warn); }
+  .mss.high { color: var(--danger); animation: mssBlink 2s ease-in-out infinite; }
+  @keyframes mssBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
+  .counter {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-3);
+    letter-spacing: 0.06em;
+  }
+  .counter b { color: var(--ink); font-weight: 600; }
+  .counter-sep { margin: 0 3px; opacity: 0.5; }
+
+  .icon-btn {
+    border: 1px solid var(--rule-soft);
+    background: transparent;
+    color: var(--ink);
+    width: 30px;
+    height: 30px;
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .icon-btn:hover { background: var(--ink); color: var(--paper-0); border-color: var(--ink); }
+  .icon-btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+  /* ------------------------------ Grid ------------------------------- */
+  .grid {
+    flex: 1;
+    display: flex;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .col-code {
+    flex: 0 0 42%;
+    border-right: 1px solid var(--rule-soft);
+    transition: flex-basis 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .col-code.collapsed { flex: 0 0 46px; }
+  .col-code.collapsed .code-scroll,
+  .col-code.collapsed .event-ribbon,
+  .col-code.collapsed .console-strip,
+  .col-code.collapsed .col-head .eyebrow { display: none; }
+  .col-code.collapsed .col-head { justify-content: center; padding: 12px 4px; }
+  .col-code.collapsed .col-head-actions { flex-direction: column; }
+
+  .col-state { flex: 1 1 0; background: var(--paper-0); }
+
+  .divider {
+    flex: none;
+    width: 9px;
+    margin-left: -5px;
+    margin-right: -4px;
+    cursor: col-resize;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 5;
+    touch-action: none;
+  }
+  .divider i {
+    display: block;
+    width: 3px;
+    height: 40px;
+    background: var(--rule-soft);
+    transition: background 0.15s, height 0.15s;
+  }
+  .divider:hover i, .divider.dragging i { background: var(--signal); height: 72px; }
+
+  .col-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule-soft);
+    background: var(--paper);
+  }
+  .col-head-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mini-btn {
+    border: 1px solid var(--rule-soft);
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--font-ui);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 2px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.12s;
+  }
+  .mini-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .mini-btn.accent { border-color: var(--signal); color: var(--signal-strong); }
+  .mini-btn.accent:hover { background: var(--signal); color: var(--on-signal); }
+
+  /* ------------------------------ Code ------------------------------- */
+  .code-scroll { flex: 1; overflow: auto; padding: 10px 0 24px; }
+
+  #codeView {
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.9;
+  }
+  #codeView li {
+    display: flex;
+    padding: 0 16px 0 0;
+    border-left: 3px solid transparent;
+    white-space: pre;
+    color: var(--ink);
+  }
+  #codeView .gutter {
+    width: 46px;
+    flex: none;
+    text-align: right;
+    padding-right: 12px;
+    color: var(--ink-3);
+    font-size: 10.5px;
+    user-select: none;
+  }
+  #codeView li.active {
+    background: var(--signal-wash);
+    border-left-color: var(--signal);
+    animation: lineFlash 0.45s ease both;
+    animation-duration: var(--anim-dur);
+  }
+  #codeView li.active .gutter { color: var(--signal-strong); font-weight: 600; }
+  @keyframes lineFlash { from { background: rgba(255, 61, 0, 0.2); } }
+
+  .event-ribbon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 16px;
+    border-top: 1px solid var(--rule-soft);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-3);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .event-ribbon .tag {
+    font-family: var(--font-ui);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--signal-strong);
+    border: 1px solid currentColor;
+    padding: 2px 5px;
+    flex: none;
+  }
+
+  /* ------------------------------ Console ---------------------------- */
+  .console-strip {
+    flex: none;
+    border-top: 1px solid var(--rule-soft);
+    background: var(--paper);
+  }
+  .console-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .console-head .chev { font-size: 9px; color: var(--ink-3); }
+  #consoleView {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+    padding: 0 16px 12px;
+    color: var(--ok);
+    max-height: 110px;
+    overflow: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .console-strip.collapsed #consoleView { display: none; }
+
+  /* ------------------------------ State ----------------------------- */
+  .stage-head {
+    flex: none;
+    display: flex;
+    align-items: flex-end;
+    gap: 32px;
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper-0);
+  }
+  .step-block { display: flex; flex-direction: column; gap: 2px; }
+  .step-num {
+    font-family: var(--font-display);
+    font-size: 54px;
+    font-weight: 700;
+    line-height: 0.82;
+    letter-spacing: -0.055em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stage-meta { display: flex; flex-direction: column; gap: 4px; padding-bottom: 4px; }
+  .state-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ink-2);
+  }
+  .stage-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 4px;
+  }
+
+  .state-scroll {
+    flex: 1;
+    overflow: auto;
+    padding: 6px 24px 24px;
+    background-image: radial-gradient(var(--rule-soft) 1px, transparent 1px);
+    background-size: 22px 22px;
+    background-position: -1px -1px;
+  }
+
+  .var-row {
+    padding: 15px 0 16px;
+    border-bottom: 1px solid var(--rule-soft);
+    animation: rise 0.35s ease both;
+  }
+  .var-row:last-child { border-bottom: none; }
+
+  .var-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 9px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--ink-2);
+  }
+  .var-name::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    background: var(--signal);
+    flex: none;
+  }
+
+  .val { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 5px 9px;
+    border: 1px solid var(--rule-soft);
+    border-radius: 2px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .chip.changed {
+    border-color: var(--signal);
+    background: var(--signal-wash);
+    animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-duration: calc(var(--anim-dur) * 0.8);
+  }
+  .chip.num { color: var(--signal-strong); font-weight: 600; }
+  .chip.str { color: var(--ok); }
+  .chip.bool { color: var(--ink-2); font-style: italic; }
+  .chip.none { color: var(--ink-3); font-style: italic; }
+  .chip.fn { color: var(--warn); font-style: italic; }
+
+  .arrwrap { display: inline-flex; flex-direction: column; align-items: stretch; }
+  .pmbar { position: relative; height: 16px; width: 100%; }
+
+  .arr {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--rule);
+    background: var(--paper-0);
+    position: relative;
+  }
+  .arr .cell {
+    min-width: 54px;
+    padding: 11px 12px 8px;
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 500;
+    border-left: 1px solid var(--rule-soft);
+    position: relative;
+  }
+  .arr .cell:first-child { border-left: none; }
+  .arr .cell .idx {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-ui);
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+  }
+  .arr .cell.changed {
+    background: var(--signal-wash);
+    box-shadow: inset 0 0 0 1px var(--signal);
+    animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-duration: calc(var(--anim-dur) * 0.8);
+  }
+
+  .pm {
+    position: absolute;
+    bottom: 2px;
+    margin-left: -4px;
+    color: var(--signal);
+    font-size: 10px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .dictval { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dictval .k { color: var(--ink-3); }
+
+  .empty { font-family: var(--font-read); font-size: 17px; font-style: italic; color: var(--ink-3); padding: 8px 0; }
+
+  /* ------------------------------ Why ------------------------------- */
+  .why-bar {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 78px 14px 24px;
+    border-top: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .why-label {
+    flex: none;
+    background: var(--signal);
+    color: var(--on-signal);
+    font-family: var(--font-ui);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 4px 7px;
+    margin-top: 3px;
+  }
+  #explainText {
+    flex: 1;
+    font-family: var(--font-read);
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--ink);
+    min-width: 0;
+  }
+  .why-bar .mini-btn { flex: none; margin-top: 1px; }
+
+  /* ------------------------------ Transport -------------------------- */
+  .transport {
+    flex: none;
+    height: 62px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px;
+    border-top: 1px solid var(--rule);
+    background: var(--paper-0);
+  }
+
+  .transport-controls { display: flex; align-items: center; gap: 5px; flex: none; }
+
+  .t-btn {
+    border: 1px solid var(--rule-soft);
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    padding: 8px 11px;
+    border-radius: 2px;
+    cursor: pointer;
+    min-width: 34px;
+    transition: background 0.12s, color 0.12s, border-color 0.12s;
+  }
+  .t-btn:hover { background: var(--ink); color: var(--paper-0); border-color: var(--ink); }
+  .t-btn:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .t-btn.t-play {
+    background: var(--ink);
+    color: var(--paper-0);
+    border-color: var(--ink);
+    min-width: 84px;
+  }
+  .t-btn.t-play:hover { background: var(--signal); border-color: var(--signal); color: var(--on-signal); }
+
+  .filmstrip {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 0 2px;
+    scrollbar-width: none;
+  }
+  .filmstrip::-webkit-scrollbar { display: none; }
+
+  .tick {
+    flex: none;
+    width: 7px;
+    height: 20px;
+    border: none;
+    padding: 0;
+    border-radius: 1px;
+    background: var(--rule-soft);
+    cursor: pointer;
+    transition: background 0.12s, transform 0.12s, height 0.12s;
+  }
+  .tick:hover { background: var(--ink-3); transform: scaleY(1.12); }
+  .tick.done { background: var(--ink-3); }
+  .tick.active { background: var(--signal); height: 34px; }
+
+  .transport-right { flex: none; display: flex; align-items: center; gap: 8px; }
+  .speed { display: flex; align-items: center; gap: 7px; }
+  select {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink);
+    background: var(--paper-0);
+    border: 1px solid var(--rule-soft);
+    border-radius: 2px;
+    padding: 6px 6px;
+    cursor: pointer;
+  }
+  select:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+  /* ------------------------------ Chat drawer ------------------------ */
+  .chat-fab {
+    position: fixed;
+    right: 18px;
+    bottom: 78px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--ink);
+    color: var(--paper-0);
+    font-family: var(--font-ui);
+    font-weight: 600;
+    font-size: 15px;
+    cursor: pointer;
+    z-index: 55;
+    transition: background 0.15s, color 0.15s, transform 0.15s;
+  }
+  .chat-fab:hover { background: var(--signal); color: var(--on-signal); transform: scale(1.06); }
+
+  .chat-panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: min(430px, 92vw);
+    background: var(--paper-0);
+    border-left: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    z-index: 60;
+    transform: translateX(100%);
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease, visibility 0.18s;
+    box-shadow: var(--shadow);
+  }
+  .chat-panel.chat-collapsed {
+    transform: translateX(100%);
+    opacity: 0;
+    visibility: hidden;
+  }
+  .chat-panel.chat-expanded {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .chat-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .chat-head .chat-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .chat-head .mini-btn { margin-left: auto; }
+
+  .chat-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 14px 16px 16px;
+    gap: 10px;
+  }
+
+  #chatHistory {
+    flex: 1;
+    min-height: 80px;
+    overflow-y: auto;
+    padding: 12px;
+    background: var(--paper);
+    border: 1px solid var(--rule-soft);
+    border-radius: 2px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .system-msg { font-family: var(--font-read); font-size: 16px; font-style: italic; color: var(--ink-3); }
+  .chat-msg b { font-weight: 600; }
+
+  .chat-input-row { display: flex; gap: 8px; }
+  #chatInput {
+    flex: 1;
+    padding: 9px 11px;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--rule-soft);
+    border-radius: 2px;
+    font-family: var(--font-ui);
+    font-size: 13px;
+  }
+  #chatInput:focus { outline: none; border-color: var(--signal); }
+  #btnSendChat {
+    padding: 9px 16px;
+    background: var(--ink);
+    color: var(--paper-0);
+    border: none;
+    border-radius: 2px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  #btnSendChat:hover { background: var(--signal); color: var(--on-signal); }
+
+  .chat-resolved {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* ------------------------------ Misc ------------------------------- */
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { transform: scale(1.04); } to { transform: scale(1); } }
+
+  .val.allocated { animation: rise 0.4s ease both; animation-duration: var(--anim-dur); }
+  .cell.swapping-a { animation: swapA 0.5s cubic-bezier(0.22, 1, 0.36, 1) both !important; animation-duration: var(--anim-dur) !important; }
+  .cell.swapping-b { animation: swapB 0.5s cubic-bezier(0.22, 1, 0.36, 1) both !important; animation-duration: var(--anim-dur) !important; }
+  .cell.appending { animation: cellIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both !important; animation-duration: var(--anim-dur) !important; }
+  .cell.ghost { animation: cellOut 0.6s ease both; animation-duration: calc(var(--anim-dur) * 1.2); }
+  .chip.flash { animation: flashKey 0.7s ease both !important; animation-duration: calc(var(--anim-dur) * 1.4) !important; }
+  @keyframes swapA { 0%, 100% { transform: translateX(0); } 45%, 55% { transform: translateX(10px); } }
+  @keyframes swapB { 0%, 100% { transform: translateX(0); } 45%, 55% { transform: translateX(-10px); } }
+  @keyframes cellIn { from { opacity: 0; transform: translateY(8px) scale(0.92); } to { opacity: 1; transform: none; } }
+  @keyframes cellOut { to { opacity: 0; transform: scale(0.5); } }
+  @keyframes flashKey { 0%, 100% { box-shadow: none; } 40% { box-shadow: 0 0 0 2px var(--signal); background: var(--signal-wash); } }
+
+  /* MSS emphasis */
+  .mss-high-emphasis .cell.changed,
+  .mss-high-emphasis .chip.changed { animation: emphasis 1.4s ease-in-out infinite alternate !important; }
+  @keyframes emphasis { from { box-shadow: inset 0 0 0 1px var(--signal); } to { box-shadow: 0 0 0 3px var(--signal-wash); } }
+  .mss-high-emphasis .why-bar { border-top-width: 3px; border-top-color: var(--danger); }
+  .mss-moderate-emphasis .why-bar { border-top-width: 2px; border-top-color: var(--warn); }
+
+  /* Embedded inside the desktop shell: the shell already provides brand + theme. */
+  body.embedded .brand,
+  body.embedded #btnTheme { display: none !important; }
+  body.embedded .topbar { height: 46px; }
+
+  /* Fullscreen */
+  body.fullscreen-canvas .col-code,
+  body.fullscreen-canvas .divider,
+  body.fullscreen-canvas .chat-panel,
+  body.fullscreen-canvas .chat-fab { display: none !important; }
+  body.fullscreen-canvas .col-state { flex: 1 1 100% !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001s !important;
+      animation-iteration-count: 1 !important;
+      transition: none !important;
+    }
+  }
+
+  /* ------------------------------ Responsive ------------------------- */
+  @media (max-width: 900px) {
+    .grid { flex-direction: column; }
+    .col-code { flex: 0 0 40vh; border-right: none; border-bottom: 1px solid var(--rule-soft); }
+    .divider { display: none; }
+    .doc-title { display: none; }
+    .step-num { font-size: 42px; }
+    .why-bar { padding: 12px 18px; }
+    .state-scroll { padding: 0 18px 18px; }
+    .stage-head { padding: 14px 18px 12px; gap: 20px; }
+    .transport { gap: 10px; padding: 0 10px; }
+  }
+
+  @media (max-width: 600px) {
+    .filmstrip { display: none; }
+    .transport { height: 56px; }
+    .topbar { padding: 0 12px; gap: 10px; }
+    .brand { font-size: 13px; }
+    .chat-panel { width: 100vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">CogniDSA<span>.</span></div>
+    <div class="doc-title" id="title">Trace Visualizer</div>
+    <div class="topbar-right">
+      <span class="mss low" id="mssBadge">MSS: Low (Standard)</span>
+      <span class="counter"><b id="curStep">1</b><span class="counter-sep">/</span><span id="totalSteps">0</span></span>
+      <button id="btnTheme" class="icon-btn" title="Toggle theme (T)" aria-label="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <div class="grid" id="mainPanels">
+    <section class="col col-code" id="codePanel" aria-label="Source code">
+      <div class="col-head">
+        <span class="eyebrow">Source</span>
+        <div class="col-head-actions">
+          <button id="btnConsoleToggle" class="mini-btn" title="Toggle output log">Log</button>
+          <button id="codeCollapseBtn" class="mini-btn" title="Collapse source (C)">Hide</button>
+        </div>
+      </div>
+      <div class="code-scroll" id="codeScroll"><ol id="codeView"></ol></div>
+      <div class="event-ribbon">
+        <span class="tag" id="eventTag">line</span>
+        <span id="eventText">waiting…</span>
+      </div>
+      <div class="console-strip collapsed" id="consoleDrawer">
+        <div class="console-head" id="consoleDrawerHead">
+          <span class="eyebrow">Output</span>
+          <span class="chev">▾</span>
+        </div>
+        <pre id="consoleView"></pre>
+      </div>
+    </section>
+
+    <div class="divider" id="panelResizer" title="Drag to resize"><i></i></div>
+
+    <section class="col col-state" id="varPanel" aria-label="Live state">
+      <div class="stage-head">
+        <div class="step-block">
+          <span class="eyebrow">Step</span>
+          <span class="step-num" id="stepNumeral">01</span>
+        </div>
+        <div class="stage-meta">
+          <span class="eyebrow">Live state</span>
+          <span class="state-count" id="stateCount">0 vars</span>
+        </div>
+        <div class="stage-actions">
+          <button id="btnAskTutorCanvas" class="mini-btn accent" title="Ask the tutor about this step">Ask tutor</button>
+          <button id="btnCanvasFullscreen" class="mini-btn" title="Expand canvas (F)">Expand</button>
+        </div>
+      </div>
+      <div class="state-scroll" id="varScroll"><div id="varView"></div></div>
+      <div class="why-bar">
+        <span class="why-label">Why</span>
+        <p id="explainText">Press play, or step forward, to walk through the execution.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer class="transport" role="group" aria-label="Playback controls">
+    <div class="transport-controls">
+      <button id="btnRestart" class="t-btn" title="Restart (R)" aria-label="Restart">⏮</button>
+      <button id="btnPrev" class="t-btn" title="Previous step (←)" aria-label="Previous step">◀</button>
+      <button id="btnPlay" class="t-btn t-play" title="Play / pause (Space)">▶ Play</button>
+      <button id="btnNext" class="t-btn" title="Next step (→)" aria-label="Next step">▶</button>
+    </div>
+    <div class="filmstrip" id="filmstrip" role="list" aria-label="Execution timeline"></div>
+    <div class="transport-right">
+      <label class="speed">
+        <span class="eyebrow">Speed</span>
+        <select id="speed" aria-label="Playback speed">
+          <option value="1400">0.5×</option>
+          <option value="800" selected>1×</option>
+          <option value="350">2×</option>
+          <option value="120">4×</option>
+        </select>
+      </label>
+    </div>
+  </footer>
+</div>
+
+<button id="btnFloatingChatDrawer" class="chat-fab" title="Ask the tutor" aria-label="Open tutor chat">?</button>
+
+<aside class="chat-panel chat-collapsed" id="chatPanel" aria-label="Tutor chat">
+  <div class="chat-head" id="chatPanelHead">
+    <span class="chat-title">Tutor · Step <span id="chatStepIdx">1</span></span>
+    <button id="btnToggleChat" class="mini-btn" title="Close tutor chat">Close</button>
+  </div>
+  <div class="chat-body" id="chatBody">
+    <div id="chatHistory">
+      <div class="system-msg">Ask anything about step <span id="chatStepHint">1</span>.</div>
+    </div>
+    <label class="chat-resolved"><input type="checkbox" id="chatResolvedCheck"> Mark this step resolved</label>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Why did this value change?">
+      <button id="btnSendChat">Send</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  // ============================== Embedded data =============================
+  // Injected by the Python `visualization` node.
+  const PROBLEM_TITLE = __TITLE__;
+  const TRACE         = __TRACE_JSON__;
+  const CODE_LINES    = __CODE_LINES_JSON__;
+  const OUTPUT        = __OUTPUT_JSON__;
+  const ADAPTATION_CONTEXT = __ADAPTATION_CONTEXT_JSON__;
+
+  // ============================== DOM refs =================================
+  const titleEl     = document.getElementById("title");
+  const curStepEl   = document.getElementById("curStep");
+  const totalEl     = document.getElementById("totalSteps");
+  const stepNumeral = document.getElementById("stepNumeral");
+  const stateCount  = document.getElementById("stateCount");
+  const codeView    = document.getElementById("codeView");
+  const codeScroll  = document.getElementById("codeScroll");
+  const varView     = document.getElementById("varView");
+  const consoleView = document.getElementById("consoleView");
+  const eventTag    = document.getElementById("eventTag");
+  const eventText   = document.getElementById("eventText");
+  const explainText = document.getElementById("explainText");
+  const btnPlay     = document.getElementById("btnPlay");
+  const btnPrev     = document.getElementById("btnPrev");
+  const btnNext     = document.getElementById("btnNext");
+  const btnRestart  = document.getElementById("btnRestart");
+  const btnTheme    = document.getElementById("btnTheme");
+  const speedSel    = document.getElementById("speed");
+  const filmstrip   = document.getElementById("filmstrip");
+
+  const codePanel   = document.getElementById("codePanel");
+  const varPanel    = document.getElementById("varPanel");
+  const panelResizer = document.getElementById("panelResizer");
+  const mainPanels  = document.getElementById("mainPanels");
+  const btnCanvasFullscreen = document.getElementById("btnCanvasFullscreen");
+  const mssBadge    = document.getElementById("mssBadge");
+  const codeCollapseBtn = document.getElementById("codeCollapseBtn");
+  const consoleDrawer = document.getElementById("consoleDrawer");
+  const consoleDrawerHead = document.getElementById("consoleDrawerHead");
+  const btnConsoleToggle = document.getElementById("btnConsoleToggle");
+
+  const chatPanel   = document.getElementById("chatPanel");
+  const chatPanelHead = document.getElementById("chatPanelHead");
+  const btnToggleChat = document.getElementById("btnToggleChat");
+  const chatFab     = document.getElementById("btnFloatingChatDrawer");
+  const btnAskTutorCanvas = document.getElementById("btnAskTutorCanvas");
+  const chatInput   = document.getElementById("chatInput");
+  const btnSendChat = document.getElementById("btnSendChat");
+  const chatHistory = document.getElementById("chatHistory");
+  const chatStepIdx = document.getElementById("chatStepIdx");
+  const chatStepHint = document.getElementById("chatStepHint");
+  const chatResolvedCheck = document.getElementById("chatResolvedCheck");
+
+  let current = 0;
+  let timer = null;
+  let speed = 800;
+  let animScale = 1;
+  const SPEED_BASE = 800;
+
+  // ============================== Theme ====================================
+  const THEME_KEY = "dsa-theme";
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    if (btnTheme) {
+      btnTheme.textContent = theme === "light" ? "◑" : "◐";
+      btnTheme.setAttribute("title", theme === "light" ? "Switch to dark (T)" : "Switch to light (T)");
+    }
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+  }
+  if (btnTheme) {
+    btnTheme.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      applyTheme(next);
+    });
+  }
+
+  // ============================== Speed ====================================
+  function applySpeed(ms) {
+    speed = ms;
+    animScale = ms / SPEED_BASE;
+    document.documentElement.style.setProperty("--anim-dur", (0.5 * animScale).toFixed(3) + "s");
+  }
+
+  // ============================== Chat drawer ==============================
+  function setChatExpanded(open) {
+    if (!chatPanel) return;
+    chatPanel.classList.toggle("chat-expanded", !!open);
+    chatPanel.classList.toggle("chat-collapsed", !open);
+    if (btnToggleChat) btnToggleChat.textContent = open ? "Close" : "Open";
+    if (chatFab) chatFab.style.display = open ? "none" : "";
+  }
+
+  function toggleChatExpanded() {
+    setChatExpanded(!chatPanel.classList.contains("chat-expanded"));
+  }
+
+  function invokeTutor() {
+    setChatExpanded(true);
+    if (chatInput) {
+      chatInput.focus();
+      chatInput.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  if (chatFab) chatFab.addEventListener("click", toggleChatExpanded);
+  if (btnToggleChat) btnToggleChat.addEventListener("click", (e) => { e.stopPropagation(); setChatExpanded(false); });
+  if (chatPanelHead) chatPanelHead.addEventListener("click", (e) => {
+    if (e.target === chatPanelHead) setChatExpanded(true);
+  });
+  if (btnAskTutorCanvas) btnAskTutorCanvas.addEventListener("click", invokeTutor);
+
+  // Parent shell can request the drawer via postMessage (works cross-origin/file).
+  window.addEventListener("message", (e) => {
+    if (e.data && e.data.type === "cognidsa:toggle-chat") toggleChatExpanded();
+    if (e.data && e.data.type === "cognidsa:set-theme") applyTheme(e.data.theme === "light" ? "light" : "dark");
+  });
+
+  // ============================== MSS engine ==============================
+  if (ADAPTATION_CONTEXT && typeof ADAPTATION_CONTEXT === "object") {
+    const sev = (ADAPTATION_CONTEXT.severity || "").toLowerCase();
+
+    // ---- MSS-driven visualization step ranges ---------------------------
+    // How many trace steps a learner walks through adapts to their MSS
+    // severity band, in three ranges (low < moderate < high):
+    //   Low (0.00-0.33)      -> at most 20 steps shown
+    //   Moderate (0.34-0.66) -> at most 35 steps shown
+    //   High (0.67-1.00)     -> the complete trace, step-by-step
+    const severityStepLimit = ({ low: 20, moderate: 35, high: Infinity })[sev];
+    if (typeof severityStepLimit === "number"
+        && Number.isFinite(severityStepLimit)
+        && TRACE.length > severityStepLimit) {
+      // Keep the budgeted head of the trace plus the final step, so the
+      // walkthrough still ends on the program's result/output row.
+      const fullCount = TRACE.length;
+      const trimmed = TRACE.slice(0, severityStepLimit - 1).concat(
+        TRACE[TRACE.length - 1]
+      );
+      TRACE.length = 0;
+      Array.prototype.push.apply(TRACE, trimmed);
+      console.info(
+        "[CogniDSA] MSS severity is " + sev + " — showing " + fullCount + " -> " +
+        TRACE.length + " steps (final step always kept)."
+      );
+    }
+
+    if (mssBadge) {
+      mssBadge.style.display = "inline-block";
+      if (sev === "high") {
+        mssBadge.className = "mss high";
+        mssBadge.textContent = "MSS: High (Scaffolded)";
+        document.body.classList.add("mss-high-emphasis");
+      } else if (sev === "moderate") {
+        mssBadge.className = "mss moderate";
+        mssBadge.textContent = "MSS: Moderate (Guided)";
+        document.body.classList.add("mss-moderate-emphasis");
+      } else {
+        mssBadge.className = "mss low";
+        mssBadge.textContent = "MSS: Low (Standard)";
+      }
+    }
+
+    if (ADAPTATION_CONTEXT.pacing_multiplier) {
+      const targetSpeed = Math.round(SPEED_BASE / ADAPTATION_CONTEXT.pacing_multiplier);
+      if (speedSel) {
+        const values = Array.from(speedSel.options).map(o => parseInt(o.value, 10));
+        const closest = values.reduce((p, c) => Math.abs(c - targetSpeed) < Math.abs(p - targetSpeed) ? c : p);
+        speedSel.value = String(closest);
+      }
+    }
+
+    if (ADAPTATION_CONTEXT.explanation_depth) {
+      document.body.classList.add("depth-" + ADAPTATION_CONTEXT.explanation_depth);
+    }
+
+    if (ADAPTATION_CONTEXT.emphasis && Array.isArray(ADAPTATION_CONTEXT.emphasis)) {
+      const emph = ADAPTATION_CONTEXT.emphasis;
+
+      if (sev === "moderate" || sev === "high") setChatExpanded(true);
+
+      const addHint = (targetId, text, color) => {
+        const host = document.getElementById(targetId);
+        if (!host) return;
+        const hint = document.createElement("div");
+        hint.style.cssText = "font-family:var(--font-ui);font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1.5;white-space:normal;color:" + color + ";padding:8px 0;border-bottom:1px solid var(--rule-soft);";
+        hint.textContent = text;
+        const scroll = document.getElementById("varScroll");
+        if (scroll) scroll.prepend(hint);
+      };
+
+      if (emph.includes("call_stack_panel")) {
+        if (varPanel) varPanel.style.boxShadow = "inset 3px 0 0 var(--signal)";
+        addHint("varPanel", "📍 Call Stack — Watch recursion depth carefully", "var(--signal-strong)");
+      }
+      if (emph.includes("swap_tracker") && codePanel) {
+        codePanel.style.boxShadow = "inset 3px 0 0 var(--ink)";
+      }
+      if (emph.includes("pointer_track")) {
+        if (varPanel) varPanel.style.boxShadow = "inset 3px 0 0 var(--signal)";
+        addHint("varPanel", "👁 Pointer Positions — Track left/right movement", "var(--signal-strong)");
+      }
+    }
+
+    if (ADAPTATION_CONTEXT.hint_style) window.initialHintStyle = ADAPTATION_CONTEXT.hint_style;
+  }
+
+  // ============================== Layout controls =========================
+  function toggleCanvasFullscreen(force) {
+    const on = typeof force === "boolean" ? force : !document.body.classList.contains("fullscreen-canvas");
+    document.body.classList.toggle("fullscreen-canvas", on);
+    if (btnCanvasFullscreen) btnCanvasFullscreen.textContent = on ? "Exit" : "Expand";
+    setTimeout(() => {
+      if (TRACE && TRACE[current]) renderPointerMarkers(TRACE[current].variables || {}, current > 0 ? (TRACE[current - 1].variables || {}) : {});
+    }, 60);
+  }
+  if (btnCanvasFullscreen) btnCanvasFullscreen.addEventListener("click", () => toggleCanvasFullscreen());
+
+  const SPLIT_KEY = "dsa-panel-split-pct";
+  function applyPanelSplit(pct) {
+    if (!codePanel || window.innerWidth <= 900) return;
+    const clamped = Math.max(22, Math.min(70, pct));
+    codePanel.style.flex = "0 0 " + clamped.toFixed(1) + "%";
+    try { localStorage.setItem(SPLIT_KEY, clamped.toFixed(1)); } catch (e) {}
+    if (TRACE && TRACE[current]) renderPointerMarkers(TRACE[current].variables || {}, current > 0 ? (TRACE[current - 1].variables || {}) : {});
+  }
+  try { const s = localStorage.getItem(SPLIT_KEY); if (s) applyPanelSplit(parseFloat(s)); } catch (e) {}
+
+  let dragging = false;
+  if (panelResizer) {
+    panelResizer.addEventListener("mousedown", () => {
+      dragging = true;
+      panelResizer.classList.add("dragging");
+      document.body.style.cursor = "col-resize";
+      document.body.style.userSelect = "none";
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!dragging || !mainPanels) return;
+      const r = mainPanels.getBoundingClientRect();
+      if (r.width) applyPanelSplit(((e.clientX - r.left) / r.width) * 100);
+    });
+    window.addEventListener("mouseup", () => {
+      if (!dragging) return;
+      dragging = false;
+      panelResizer.classList.remove("dragging");
+      document.body.style.cursor = "";
+      document.body.style.userSelect = "";
+    });
+  }
+
+  window.addEventListener("resize", () => {
+    if (TRACE && TRACE[current]) renderPointerMarkers(TRACE[current].variables || {}, current > 0 ? (TRACE[current - 1].variables || {}) : {});
+  });
+
+  const CODE_COLLAPSE_KEY = "dsa-code-collapsed";
+  function toggleCodeCollapse(force) {
+    const on = typeof force === "boolean" ? force : !codePanel.classList.contains("collapsed");
+    codePanel.classList.toggle("collapsed", on);
+    if (codeCollapseBtn) codeCollapseBtn.textContent = on ? "Show" : "Hide";
+    try { localStorage.setItem(CODE_COLLAPSE_KEY, on ? "true" : "false"); } catch (e) {}
+  }
+  if (codeCollapseBtn) codeCollapseBtn.addEventListener("click", () => toggleCodeCollapse());
+  try { if (localStorage.getItem(CODE_COLLAPSE_KEY) === "true") toggleCodeCollapse(true); } catch (e) {}
+
+  function toggleConsole(force) {
+    const on = typeof force === "boolean" ? force : !consoleDrawer.classList.contains("collapsed");
+    consoleDrawer.classList.toggle("collapsed", on);
+    if (btnConsoleToggle) btnConsoleToggle.style.borderColor = on ? "" : "var(--ink)";
+  }
+  if (consoleDrawerHead) consoleDrawerHead.addEventListener("click", () => toggleConsole());
+  if (btnConsoleToggle) btnConsoleToggle.addEventListener("click", () => toggleConsole());
+
+  // ============================== Rendering ===============================
+  let arrayCells = {};
+  let dictChips = {};
+  let firstRender = true;
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function looksLikeList(s) { return /^\[.*\]$/s.test(s) && !/\[[^\]]*[\[\{]/s.test(s); }
+  function looksLikeDict(s) { return /^\{.*\}$/s.test(s); }
+
+  function parseList(s) {
+    try {
+      const inner = s.slice(1, -1).trim();
+      if (!inner) return [];
+      return inner.split(",").map(x => x.trim()).filter(x => x !== "");
+    } catch (e) { return null; }
+  }
+  function parseDict(s) {
+    try {
+      const inner = s.slice(1, -1).trim();
+      if (!inner) return null;
+      return inner.split(",").map(x => x.trim()).map(p => {
+        const i = p.indexOf(":");
+        return i === -1 ? { k: "?", v: p } : { k: p.slice(0, i).trim(), v: p.slice(i + 1).trim() };
+      });
+    } catch (e) { return null; }
+  }
+  function chipClass(v) {
+    const s = String(v);
+    if (s === "True" || s === "False") return "bool";
+    if (s === "None") return "none";
+    if (/^-?\d+(\.\d+)?$/.test(s)) return "num";
+    if (s.startsWith("'") || s.startsWith('"')) return "str";
+    if (s.startsWith("<")) return "fn";
+    return "";
+  }
+
+  function renderCode(activeLine) {
+    codeView.innerHTML = "";
+    CODE_LINES.forEach((line, i) => {
+      const li = document.createElement("li");
+      if (i + 1 === activeLine) li.className = "active";
+      const g = document.createElement("span");
+      g.className = "gutter";
+      g.textContent = i + 1;
+      const c = document.createElement("span");
+      c.textContent = line;
+      li.appendChild(g);
+      li.appendChild(c);
+      codeView.appendChild(li);
+    });
+    if (activeLine > 0) {
+      const active = codeView.querySelector("li.active");
+      if (active) {
+        const r = active.getBoundingClientRect();
+        const box = codeScroll.getBoundingClientRect();
+        if (r.top < box.top || r.bottom > box.bottom) active.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }
+  }
+
+  function renderArray(key, value) {
+    const items = parseList(value);
+    const wrap = document.createElement("div");
+    wrap.className = "arrwrap";
+    const bar = document.createElement("div");
+    bar.className = "pmbar";
+    wrap.appendChild(bar);
+
+    const arr = document.createElement("span");
+    arr.className = "arr";
+    const cells = [];
+    (items || []).forEach((item, idx) => {
+      const cell = document.createElement("span");
+      cell.className = "cell";
+      cell.textContent = item;
+      const idxLabel = document.createElement("span");
+      idxLabel.className = "idx";
+      idxLabel.textContent = idx;
+      cell.appendChild(idxLabel);
+      arr.appendChild(cell);
+      cells.push(cell);
+    });
+    if (!items) {
+      const c = document.createElement("span");
+      c.className = "chip";
+      c.textContent = value;
+      arr.appendChild(c);
+    }
+    wrap.appendChild(arr);
+    arrayCells[key] = { wrap, bar, cells };
+    return wrap;
+  }
+
+  function renderVarRow(key, value, changed, step) {
+    const row = document.createElement("div");
+    row.className = "var-row";
+
+    const name = document.createElement("div");
+    name.className = "var-name";
+    name.textContent = key;
+    row.appendChild(name);
+
+    const val = document.createElement("div");
+    val.className = "val";
+    if (step.animation_type === "allocate" && step.variable === key) val.classList.add("allocated");
+
+    if (looksLikeList(value)) {
+      val.appendChild(renderArray(key, value));
+    } else if (looksLikeDict(value)) {
+      const parts = parseDict(value);
+      const wrap = document.createElement("div");
+      wrap.className = "dictval";
+      const chipMap = {};
+      (parts || []).forEach(p => {
+        const chip = document.createElement("span");
+        chip.className = "chip" + (changed ? " changed" : "");
+        const k = document.createElement("span");
+        k.className = "k";
+        k.textContent = p.k;
+        chip.appendChild(k);
+        chip.appendChild(document.createTextNode(": " + p.v));
+        wrap.appendChild(chip);
+        chipMap[p.k] = chip;
+      });
+      dictChips[key] = chipMap;
+      val.appendChild(wrap);
+    } else {
+      const chip = document.createElement("span");
+      chip.className = "chip " + chipClass(value) + (changed ? " changed" : "");
+      chip.textContent = value;
+      val.appendChild(chip);
+    }
+
+    row.appendChild(val);
+    return row;
+  }
+
+  function renderVars(step, stepIndex) {
+    const variables = step.variables || {};
+    arrayCells = {};
+    dictChips = {};
+    varView.innerHTML = "";
+    const keys = Object.keys(variables).sort();
+    if (stateCount) stateCount.textContent = keys.length + (keys.length === 1 ? " var" : " vars");
+
+    if (keys.length === 0) {
+      const e = document.createElement("div");
+      e.className = "empty";
+      e.textContent = "No variables in scope yet.";
+      varView.appendChild(e);
+      return;
+    }
+
+    const prev = stepIndex > 0 ? (TRACE[stepIndex - 1].variables || {}) : {};
+    keys.forEach((key, i) => {
+      const row = renderVarRow(key, variables[key], prev[key] !== variables[key], step);
+      if (firstRender) row.style.animationDelay = (i * 0.04) + "s";
+      else row.style.animation = "none";
+      varView.appendChild(row);
+    });
+
+    applyStepAnimation(step);
+    renderPointerMarkers(variables, prev);
+  }
+
+  function applyStepAnimation(step) {
+    const type = step.animation_type;
+    if (!type || type === "highlight") return;
+    if (type === "swap") swapCells(step.array, step.indices);
+    else if (type === "append") animateCell(step.array, step.index, "appending");
+    else if (type === "pop") popCellOut(step.array, step.index, step.value);
+    else if (type === "dict_update") flashDictKey(step.dict_var, step.key);
+  }
+
+  function swapCells(name, indices) {
+    const arr = arrayCells[name];
+    if (!arr || !indices || indices.length !== 2) return;
+    if (arr.cells[indices[0]]) arr.cells[indices[0]].classList.add("swapping-a");
+    if (arr.cells[indices[1]]) arr.cells[indices[1]].classList.add("swapping-b");
+  }
+  function animateCell(name, index, cls) {
+    const arr = arrayCells[name];
+    if (arr && arr.cells[index]) arr.cells[index].classList.add(cls);
+  }
+  function popCellOut(name, index, value) {
+    const arr = arrayCells[name];
+    if (!arr) return;
+    const ghost = document.createElement("span");
+    ghost.className = "cell ghost";
+    ghost.textContent = value != null ? value : "";
+    const idxLabel = document.createElement("span");
+    idxLabel.className = "idx";
+    idxLabel.textContent = index != null ? index : "";
+    ghost.appendChild(idxLabel);
+    arr.wrap.querySelector(".arr").appendChild(ghost);
+  }
+  function flashDictKey(varName, key) {
+    const map = dictChips[varName];
+    if (map && map[key]) map[key].classList.add("flash");
+  }
+
+  function renderPointerMarkers(variables, prevVars) {
+    Object.keys(arrayCells).forEach(arrName => {
+      const arr = arrayCells[arrName];
+      if (!arr.cells.length) return;
+      const pitch = arr.cells[0].offsetWidth || 54;
+      Object.keys(variables).forEach(varName => {
+        const s = String(variables[varName]);
+        if (!/^-?\d+$/.test(s)) return;
+        const v = Number(s);
+        const cell = arr.cells[v];
+        if (!cell) return;
+        const marker = document.createElement("span");
+        marker.className = "pm";
+        marker.textContent = "▼";
+        marker.style.left = (cell.offsetLeft + cell.offsetWidth / 2) + "px";
+        arr.bar.appendChild(marker);
+
+        let old = v;
+        if (prevVars && prevVars[varName] !== undefined && /^-?\d+$/.test(String(prevVars[varName]))) {
+          old = Number(prevVars[varName]);
+        }
+        if (old !== v) {
+          const dx = (v - old) * pitch;
+          marker.style.transition = "none";
+          marker.style.transform = "translateX(" + dx + "px)";
+          requestAnimationFrame(() => {
+            marker.style.transition = "transform " + (0.5 * animScale).toFixed(3) + "s cubic-bezier(0.22, 1, 0.36, 1)";
+            marker.style.transform = "translateX(0)";
+          });
+        }
+      });
+    });
+  }
+
+  // ============================== Filmstrip ===============================
+  function buildFilmstrip() {
+    if (!filmstrip || !TRACE) return;
+    const frag = document.createDocumentFragment();
+    TRACE.forEach((_, i) => {
+      const tick = document.createElement("button");
+      tick.type = "button";
+      tick.className = "tick";
+      tick.title = "Step " + (i + 1);
+      tick.setAttribute("aria-label", "Go to step " + (i + 1));
+      tick.addEventListener("click", () => {
+        stop();
+        if (btnPlay) btnPlay.textContent = "▶ Play";
+        current = i;
+        render();
+      });
+      frag.appendChild(tick);
+    });
+    filmstrip.appendChild(frag);
+  }
+
+  function updateFilmstrip() {
+    if (!filmstrip) return;
+    const ticks = filmstrip.children;
+    for (let i = 0; i < ticks.length; i++) {
+      ticks[i].classList.toggle("active", i === current);
+      ticks[i].classList.toggle("done", i < current);
+    }
+    const active = ticks[current];
+    if (active) {
+      const l = active.offsetLeft;
+      const w = active.offsetWidth;
+      const sl = filmstrip.scrollLeft;
+      const sw = filmstrip.clientWidth;
+      if (l < sl || l + w > sl + sw) filmstrip.scrollLeft = l - sw / 2;
+    }
+  }
+
+  // ============================== Chat helpers ===========================
+  function updateChatStepBinding() {
+    const display = (typeof current === "number" ? current : 0) + 1;
+    if (chatStepIdx) chatStepIdx.textContent = display;
+    if (chatStepHint) chatStepHint.textContent = display;
+    if (chatInput) chatInput.placeholder = "Why did this change at step " + display + "?";
+  }
+
+  let pauseStart = null;
+  let stepBacks = 0;
+  let replays = 0;
+
+  function trackHesitation(type) {
+    const now = Date.now();
+    let dwell = 0;
+    if (type === "pause") pauseStart = now;
+    else if (pauseStart) { dwell = now - pauseStart; pauseStart = null; }
+    if (type === "step_back") stepBacks++; else stepBacks = 0;
+    if (type === "replay") replays++;
+
+    if (window.onEvidenceEvent) {
+      window.onEvidenceEvent({
+        evidence_type: "viz_hesitation",
+        event_type: type,
+        step_index: current,
+        dwell_time_ms: dwell,
+        replay_count: replays,
+        step_back_count: stepBacks,
+        timestamp: new Date().toISOString()
+      });
+    }
+  }
+
+  function sendChatMessage() {
+    const text = (chatInput ? chatInput.value : "").trim();
+    if (!text) return;
+
+    let targetIndex = current;
+    const m = text.match(/\b(?:step|line)\s*#?\s*(\d+)\b/i) || text.match(/^(?:go\s*to\s+|goto\s+|show\s+|#\s*)?(\d+)$/i);
+    if (m && m[1]) {
+      const n = parseInt(m[1], 10);
+      if (!isNaN(n) && n >= 1 && n <= (TRACE ? TRACE.length : 1)) {
+        targetIndex = n - 1;
+        if (current !== targetIndex) { stop(); current = targetIndex; render(); }
+      }
+    }
+
+    const resolved = chatResolvedCheck ? chatResolvedCheck.checked : false;
+    const mine = document.createElement("div");
+    mine.style.marginBottom = "8px";
+    mine.innerHTML = "<b>You · step " + (targetIndex + 1) + "</b><br>" + esc(text) +
+      (resolved ? ' <span style="color:var(--ok);font-size:10px;">[resolved]</span>' : "");
+    if (chatHistory) chatHistory.appendChild(mine);
+    if (chatInput) chatInput.value = "";
+
+    const step = (TRACE && TRACE[targetIndex]) ? TRACE[targetIndex] : (TRACE && TRACE[0]) || null;
+
+    const loading = document.createElement("div");
+    loading.style.cssText = "margin-bottom:8px;padding:8px 10px;background:var(--paper);border-left:2px solid var(--signal);font-size:12px;color:var(--ink-2);font-style:italic;";
+    loading.innerHTML = '<span style="font-family:var(--font-ui);font-style:normal;font-weight:600;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal-strong);">Tutor</span><br>Thinking…';
+    if (chatHistory) { chatHistory.appendChild(loading); chatHistory.scrollTop = chatHistory.scrollHeight; }
+
+    const surrounding = {
+      prev: TRACE && targetIndex > 0 ? TRACE[targetIndex - 1] : null,
+      next: TRACE && targetIndex < TRACE.length - 1 ? TRACE[targetIndex + 1] : null
+    };
+
+    const parentLearner = (window.parent && window.parent.document && window.parent.document.getElementById("learnerSelect"))
+      ? window.parent.document.getElementById("learnerSelect").value : null;
+    const activeLearnerId = parentLearner ||
+      (typeof ADAPTATION_CONTEXT !== "undefined" && ADAPTATION_CONTEXT && ADAPTATION_CONTEXT.learner_id) || null;
+
+    const parentConcept = (window.parent && window.parent.document && window.parent.document.getElementById("conceptSelect"))
+      ? window.parent.document.getElementById("conceptSelect").value : null;
+    const activeConcept = parentConcept ||
+      (typeof ADAPTATION_CONTEXT !== "undefined" && ADAPTATION_CONTEXT && ADAPTATION_CONTEXT.concept) || "recursion";
+
+    const payload = {
+      learner_id: activeLearnerId,
+      concept: activeConcept,
+      is_resolved: resolved,
+      problem: typeof PROBLEM_TITLE !== "undefined" ? PROBLEM_TITLE : "",
+      user_prompt: text,
+      step_index: targetIndex,
+      code_line: step ? step.code : "",
+      variables: step ? (step.variables || {}) : {},
+      explanation: step ? (step.explanation || "") : "",
+      full_code: (typeof CODE_LINES !== "undefined" && Array.isArray(CODE_LINES)) ? CODE_LINES.join("\n") : "",
+      animation_type: step ? (step.animation_type || "") : "",
+      surrounding_steps: surrounding
+    };
+
+    async function ask() {
+      try {
+        if (window.parent && window.parent.cogniDSA && typeof window.parent.cogniDSA.askTutor === "function") {
+          const r = await window.parent.cogniDSA.askTutor(payload);
+          if (r) return r;
+        }
+        if (window.cogniDSA && typeof window.cogniDSA.askTutor === "function") {
+          const r = await window.cogniDSA.askTutor(payload);
+          if (r) return r;
+        }
+      } catch (e) { console.warn("IPC askTutor failed, using HTTP:", e); }
+
+      const res = await fetch("http://127.0.0.1:8765/chat/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const j = await res.json().catch(() => ({}));
+        throw new Error(j.detail || ("Server returned " + res.status));
+      }
+      return res.json();
+    }
+
+    ask().then(r => {
+      if (loading.parentNode) loading.parentNode.removeChild(loading);
+      const reply = typeof r === "string" ? r : (r && r.reply ? r.reply : JSON.stringify(r));
+      const div = document.createElement("div");
+      div.style.cssText = "margin-bottom:8px;padding:8px 10px;background:var(--paper);border-left:2px solid var(--ink);font-size:13px;line-height:1.5;";
+      div.innerHTML = '<span style="font-family:var(--font-ui);font-weight:600;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);">Tutor</span><br>' + esc(reply).replace(/\n/g, "<br>");
+      if (chatHistory) { chatHistory.appendChild(div); chatHistory.scrollTop = chatHistory.scrollHeight; }
+      if (r && r.clm_state && window.parent && typeof window.parent.onChatCLMUpdated === "function") {
+        window.parent.onChatCLMUpdated(r.clm_state);
+      }
+    }).catch(err => {
+      if (loading.parentNode) loading.parentNode.removeChild(loading);
+      const div = document.createElement("div");
+      div.style.cssText = "margin-bottom:8px;padding:8px 10px;background:var(--paper);border-left:2px solid var(--danger);font-size:12px;color:var(--danger);";
+      div.innerHTML = '<span style="font-family:var(--font-ui);font-weight:600;font-size:9px;letter-spacing:.14em;text-transform:uppercase;">Tutor error</span><br>' + esc(err.message || err);
+      if (chatHistory) { chatHistory.appendChild(div); chatHistory.scrollTop = chatHistory.scrollHeight; }
+    });
+
+    // NOTE: /chat/ask already classifies the question, logs chat evidence and
+    // updates the CLM, so we intentionally do not emit a second chat_confusion
+    // event here (that would double-count the same confusion).
+  }
+
+  if (btnSendChat) btnSendChat.addEventListener("click", sendChatMessage);
+  if (chatInput) chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendChatMessage(); });
+  if (btnPlay) btnPlay.addEventListener("click", () => { if (timer) trackHesitation("pause"); });
+  if (btnPrev) btnPrev.addEventListener("click", () => trackHesitation("step_back"));
+  if (btnRestart) btnRestart.addEventListener("click", () => trackHesitation("replay"));
+
+  // ============================== Render =================================
+  function render() {
+    const step = TRACE && TRACE[current] ? TRACE[current] : null;
+    if (!step) return;
+
+    if (curStepEl) curStepEl.textContent = current + 1;
+    if (stepNumeral) stepNumeral.textContent = String(current + 1).padStart(2, "0");
+
+    renderCode(step.line || -1);
+    renderVars(step, current);
+    updateFilmstrip();
+
+    if (eventTag) eventTag.textContent = step.animation_type || (step.event === "return" ? "return" : "line");
+    if (eventText) eventText.textContent = step.code ? esc(step.code) : "—";
+
+    let prefix = "";
+    if (ADAPTATION_CONTEXT && typeof ADAPTATION_CONTEXT === "object") {
+      const sev = (ADAPTATION_CONTEXT.severity || "").toLowerCase();
+      if (sev === "high") prefix = '<span style="color:var(--danger);font-weight:600;">[High MSS · Step Breakdown]</span> ';
+      else if (sev === "moderate") prefix = '<span style="color:var(--warn);font-weight:600;">[Moderate MSS · Guided]</span> ';
+    }
+    if (explainText) explainText.innerHTML = prefix + (step.explanation ? esc(step.explanation) : "—");
+
+    updateChatStepBinding();
+
+    // End-of-trace signal (covers play end, manual stepping and scrubbing).
+    if (current >= TRACE.length - 1) notifyVizComplete();
+  }
+
+  // ============================== Playback ===============================
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+
+  // Bridge to the shell: fires exactly once per loaded trace, when playback
+  // (play or manual stepping/scrubbing) reaches the final step. The shell
+  // uses this to unlock the "Take the test" CTA.
+  let vizCompleteSent = false;
+  function notifyVizComplete() {
+    if (vizCompleteSent) return;
+    vizCompleteSent = true;
+    try { window.parent.postMessage({ type: "cognidsa:viz-complete" }, "*"); } catch (e) {}
+  }
+  function play() {
+    stop();
+    if (current >= TRACE.length - 1) current = 0;
+    btnPlay.textContent = "❚❚ Pause";
+    timer = setInterval(() => {
+      if (current < TRACE.length - 1) { current++; render(); }
+      else { stop(); btnPlay.textContent = "▶ Play"; }
+    }, speed);
+  }
+  function togglePlay() {
+    if (timer) { stop(); btnPlay.textContent = "▶ Play"; }
+    else play();
+  }
+  function next() {
+    stop(); btnPlay.textContent = "▶ Play";
+    if (current < TRACE.length - 1) { current++; render(); }
+  }
+  function prev() {
+    stop(); btnPlay.textContent = "▶ Play";
+    if (current > 0) { current--; render(); }
+  }
+  function restart() {
+    stop(); btnPlay.textContent = "▶ Play";
+    current = 0; render();
+  }
+
+  btnPlay.addEventListener("click", togglePlay);
+  btnNext.addEventListener("click", next);
+  btnPrev.addEventListener("click", prev);
+  btnRestart.addEventListener("click", restart);
+
+  speedSel.addEventListener("change", () => {
+    applySpeed(Number(speedSel.value));
+    if (timer) { stop(); play(); }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "SELECT" || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") {
+      if (e.key === "Escape") { e.target.blur(); setChatExpanded(false); }
+      return;
+    }
+    if (e.key === "ArrowRight") next();
+    else if (e.key === "ArrowLeft") prev();
+    else if (e.key === " ") { e.preventDefault(); togglePlay(); }
+    else if (e.key.toLowerCase() === "r") restart();
+    else if (e.key.toLowerCase() === "t") btnTheme.click();
+    else if (e.key.toLowerCase() === "f") toggleCanvasFullscreen();
+    else if (e.key.toLowerCase() === "c") toggleCodeCollapse();
+    else if (e.key.toLowerCase() === "?") invokeTutor();
+    else if (e.key === "Escape") {
+      if (document.body.classList.contains("fullscreen-canvas")) toggleCanvasFullscreen(false);
+      setChatExpanded(false);
+    }
+  });
+
+  // ================================ Init =================================
+  try { if (window.self !== window.top) document.body.classList.add("embedded"); } catch (e) {
+    document.body.classList.add("embedded");
+  }
+
+  const initialTheme = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
+  applyTheme(initialTheme);
+
+  titleEl.textContent = PROBLEM_TITLE;
+  totalEl.textContent = TRACE.length;
+  consoleView.textContent = OUTPUT ? OUTPUT : "(no printed output)";
+  applySpeed(Number(speedSel.value));
+  buildFilmstrip();
+  render();
+  firstRender = false;
+</script>
+</body>
+</html>

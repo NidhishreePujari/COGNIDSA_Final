@@ -1,0 +1,73 @@
+﻿
+Running 1 test using 1 worker
+
+
+  x  1 [chromium] ΓÇ║ tests\e2e\coding_test_phase.spec.js:95:1 ΓÇ║ Coding test phase end-to-end: unlock -> solve -> pass lowers -> fail raises (4.8m)
+
+  x  2 [chromium] ΓÇ║ tests\e2e\coding_test_phase.spec.js:95:1 ΓÇ║ Coding test phase end-to-end: unlock -> solve -> pass lowers -> fail raises (retry #1) (2.2m)
+
+
+  1) [chromium] ΓÇ║ tests\e2e\coding_test_phase.spec.js:95:1 ΓÇ║ Coding test phase end-to-end: unlock -> solve -> pass lowers -> fail raises 
+
+    Error: expect(locator).toBeAttached() failed
+
+    Locator: locator('#vizFrame').contentFrame().locator('#chatPanel')
+    Expected: attached
+    Timeout: 280000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeAttached" locator('#vizFrame').contentFrame().locator('#chatPanel') with timeout 280000ms
+      - waiting for locator('#vizFrame').contentFrame().locator('#chatPanel')
+
+
+      133 |   // Visualization must load before we can finish it.
+      134 |   const frame = win.frameLocator('#vizFrame');
+    > 135 |   await expect(frame.locator('#chatPanel')).toBeAttached({ timeout: 280000 });
+          |                                             ^
+      136 |   await expect(win.locator('#btnTakeTest')).toBeVisible();
+      137 |   await expect(win.locator('#btnTakeTest')).toBeDisabled();
+      138 |
+        at C:\Users\nidhi\OneDrive\Documents\CogniDSA_EnhancedUI\EnhancedUI_CogniDSA\tests\e2e\coding_test_phase.spec.js:135:45
+
+    Error Context: test-results\coding_test_phase-Coding-t-d91b9---pass-lowers---fail-raises-chromium\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\coding_test_phase-Coding-t-d91b9---pass-lowers---fail-raises-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\coding_test_phase-Coding-t-d91b9---pass-lowers---fail-raises-chromium\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Retry #1 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    TimeoutError: page.screenshot: Timeout 30000ms exceeded.
+    Call log:
+      - taking page screenshot
+        - disabled all CSS animations
+      - waiting for fonts to load...
+      - fonts loaded
+
+
+      142 |   await frame.locator('#btnPlay').click();
+      143 |   await expect(win.locator('#btnTakeTest')).toBeEnabled({ timeout: 120000 });
+    > 144 |   await win.screenshot({ path: 'test-proof/screenshots/23_test_gate_unlocked.png', animations: 'disabled', caret: 'hide' });
+          |             ^
+      145 |
+      146 |   // --- Open the test phase ---
+      147 |   await win.click('#btnTakeTest');
+        at C:\Users\nidhi\OneDrive\Documents\CogniDSA_EnhancedUI\EnhancedUI_CogniDSA\tests\e2e\coding_test_phase.spec.js:144:13
+
+    Error Context: test-results\coding_test_phase-Coding-t-d91b9---pass-lowers---fail-raises-chromium-retry1\error-context.md
+
+    attachment #2: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    test-results\coding_test_phase-Coding-t-d91b9---pass-lowers---fail-raises-chromium-retry1\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\coding_test_phase-Coding-t-d91b9---pass-lowers---fail-raises-chromium-retry1\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  1 failed
+    [chromium] ΓÇ║ tests\e2e\coding_test_phase.spec.js:95:1 ΓÇ║ Coding test phase end-to-end: unlock -> solve -> pass lowers -> fail raises 

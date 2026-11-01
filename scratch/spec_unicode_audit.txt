@@ -1,0 +1,8 @@
+27 | // Port is free — netstat found nothing listening.
+     [('0x2014', '—')]
+41 | * renderer pipeline on that reference solution without the LLM codegen — so
+     [('0x2014', '—')]
+179 | expect(verdictPass).toMatch(/-|↓/);
+     [('0x2193', '↓')]
+232 | await expect(win.locator('#testCases .case-pill', { hasText: 'hidden, ✗' })).toHaveCount(2);
+     [('0x2717', '✗')]
