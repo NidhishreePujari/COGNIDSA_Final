@@ -1,0 +1,396 @@
+{
+  "metric": "Misconception Detection \u2014 Macro F1",
+  "n_cases": 48,
+  "n_classes": 16,
+  "macro_f1": 0.4087,
+  "accuracy": 0.4583,
+  "per_class": {
+    "ARR-01": {
+      "support": 3,
+      "precision": 0.5,
+      "recall": 0.6667,
+      "f1": 0.5714
+    },
+    "ARR-02": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "ARR-03": {
+      "support": 3,
+      "precision": 0.3333,
+      "recall": 0.6667,
+      "f1": 0.4444
+    },
+    "ARR-04": {
+      "support": 3,
+      "precision": 0.5,
+      "recall": 0.6667,
+      "f1": 0.5714
+    },
+    "ARR-05": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 0.6667,
+      "f1": 0.8
+    },
+    "NONE": {
+      "support": 3,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571
+    },
+    "REC-01": {
+      "support": 3,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.75
+    },
+    "REC-02": {
+      "support": 3,
+      "precision": 0.375,
+      "recall": 1.0,
+      "f1": 0.5455
+    },
+    "REC-03": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1": 0.5
+    },
+    "REC-04": {
+      "support": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "REC-05": {
+      "support": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "SORT-01": {
+      "support": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "SORT-02": {
+      "support": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "SORT-03": {
+      "support": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "SORT-04": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 0.3333,
+      "f1": 0.5
+    },
+    "SORT-05": {
+      "support": 3,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  },
+  "predictions": [
+    {
+      "id": "REC-01-a",
+      "expected": "REC-01",
+      "predicted": "REC-01",
+      "latency_s": 5.08
+    },
+    {
+      "id": "REC-01-b",
+      "expected": "REC-01",
+      "predicted": "REC-01",
+      "latency_s": 0.66
+    },
+    {
+      "id": "REC-01-c",
+      "expected": "REC-01",
+      "predicted": "REC-01",
+      "latency_s": 0.76
+    },
+    {
+      "id": "REC-02-a",
+      "expected": "REC-02",
+      "predicted": "REC-02",
+      "latency_s": 0.62
+    },
+    {
+      "id": "REC-02-b",
+      "expected": "REC-02",
+      "predicted": "REC-02",
+      "latency_s": 0.81
+    },
+    {
+      "id": "REC-02-c",
+      "expected": "REC-02",
+      "predicted": "REC-02",
+      "latency_s": 1.18
+    },
+    {
+      "id": "REC-03-a",
+      "expected": "REC-03",
+      "predicted": "REC-03",
+      "latency_s": 0.77
+    },
+    {
+      "id": "REC-03-b",
+      "expected": "REC-03",
+      "predicted": "REC-05",
+      "latency_s": 0.82
+    },
+    {
+      "id": "REC-03-c",
+      "expected": "REC-03",
+      "predicted": "REC-01",
+      "latency_s": 0.69
+    },
+    {
+      "id": "REC-04-a",
+      "expected": "REC-04",
+      "predicted": "REC-02",
+      "latency_s": 0.41
+    },
+    {
+      "id": "REC-04-b",
+      "expected": "REC-04",
+      "predicted": "REC-02",
+      "latency_s": 0.77
+    },
+    {
+      "id": "REC-04-c",
+      "expected": "REC-04",
+      "predicted": "REC-05",
+      "latency_s": 1.14
+    },
+    {
+      "id": "REC-05-a",
+      "expected": "REC-05",
+      "predicted": "REC-02",
+      "latency_s": 0.58
+    },
+    {
+      "id": "REC-05-b",
+      "expected": "REC-05",
+      "predicted": "REC-02",
+      "latency_s": 0.37
+    },
+    {
+      "id": "REC-05-c",
+      "expected": "REC-05",
+      "predicted": "REC-02",
+      "latency_s": 0.6
+    },
+    {
+      "id": "NONE-a",
+      "expected": "NONE",
+      "predicted": "NONE",
+      "latency_s": 0.37
+    },
+    {
+      "id": "NONE-b",
+      "expected": "NONE",
+      "predicted": "NONE",
+      "latency_s": 0.53
+    },
+    {
+      "id": "NONE-c",
+      "expected": "NONE",
+      "predicted": "NONE",
+      "latency_s": 0.39
+    },
+    {
+      "id": "SORT-01-a",
+      "expected": "SORT-01",
+      "predicted": "SORT-03",
+      "latency_s": 1.21
+    },
+    {
+      "id": "SORT-01-b",
+      "expected": "SORT-01",
+      "predicted": "REC-01",
+      "latency_s": 0.68
+    },
+    {
+      "id": "SORT-01-c",
+      "expected": "SORT-01",
+      "predicted": "SORT-03",
+      "latency_s": 0.6
+    },
+    {
+      "id": "SORT-02-a",
+      "expected": "SORT-02",
+      "predicted": "SORT-01",
+      "latency_s": 0.33
+    },
+    {
+      "id": "SORT-02-b",
+      "expected": "SORT-02",
+      "predicted": "SORT-01",
+      "latency_s": 0.31
+    },
+    {
+      "id": "SORT-02-c",
+      "expected": "SORT-02",
+      "predicted": "SORT-03",
+      "latency_s": 0.38
+    },
+    {
+      "id": "SORT-03-a",
+      "expected": "SORT-03",
+      "predicted": "ARR-04",
+      "latency_s": 4.85
+    },
+    {
+      "id": "SORT-03-b",
+      "expected": "SORT-03",
+      "predicted": "ARR-03",
+      "latency_s": 0.4
+    },
+    {
+      "id": "SORT-03-c",
+      "expected": "SORT-03",
+      "predicted": "ARR-03",
+      "latency_s": 14.0
+    },
+    {
+      "id": "SORT-04-a",
+      "expected": "SORT-04",
+      "predicted": "SORT-03",
+      "latency_s": 0.81
+    },
+    {
+      "id": "SORT-04-b",
+      "expected": "SORT-04",
+      "predicted": "ARR-03",
+      "latency_s": 0.93
+    },
+    {
+      "id": "SORT-04-c",
+      "expected": "SORT-04",
+      "predicted": "SORT-04",
+      "latency_s": 0.51
+    },
+    {
+      "id": "SORT-05-a",
+      "expected": "SORT-05",
+      "predicted": "SORT-03",
+      "latency_s": 0.4
+    },
+    {
+      "id": "SORT-05-b",
+      "expected": "SORT-05",
+      "predicted": "SORT-03",
+      "latency_s": 0.33
+    },
+    {
+      "id": "SORT-05-c",
+      "expected": "SORT-05",
+      "predicted": "ARR-03",
+      "latency_s": 19.87
+    },
+    {
+      "id": "ARR-01-a",
+      "expected": "ARR-01",
+      "predicted": "ARR-01",
+      "latency_s": 1.05
+    },
+    {
+      "id": "ARR-01-b",
+      "expected": "ARR-01",
+      "predicted": "ARR-01",
+      "latency_s": 0.75
+    },
+    {
+      "id": "ARR-01-c",
+      "expected": "ARR-01",
+      "predicted": "ARR-04",
+      "latency_s": 0.59
+    },
+    {
+      "id": "ARR-02-a",
+      "expected": "ARR-02",
+      "predicted": "ARR-02",
+      "latency_s": 0.83
+    },
+    {
+      "id": "ARR-02-b",
+      "expected": "ARR-02",
+      "predicted": "ARR-02",
+      "latency_s": 0.6
+    },
+    {
+      "id": "ARR-02-c",
+      "expected": "ARR-02",
+      "predicted": "ARR-02",
+      "latency_s": 0.51
+    },
+    {
+      "id": "ARR-03-a",
+      "expected": "ARR-03",
+      "predicted": "ARR-03",
+      "latency_s": 0.61
+    },
+    {
+      "id": "ARR-03-b",
+      "expected": "ARR-03",
+      "predicted": "ARR-03",
+      "latency_s": 0.7
+    },
+    {
+      "id": "ARR-03-c",
+      "expected": "ARR-03",
+      "predicted": "ARR-01",
+      "latency_s": 0.69
+    },
+    {
+      "id": "ARR-04-a",
+      "expected": "ARR-04",
+      "predicted": "ARR-01",
+      "latency_s": 1.05
+    },
+    {
+      "id": "ARR-04-b",
+      "expected": "ARR-04",
+      "predicted": "ARR-04",
+      "latency_s": 0.56
+    },
+    {
+      "id": "ARR-04-c",
+      "expected": "ARR-04",
+      "predicted": "ARR-04",
+      "latency_s": 0.36
+    },
+    {
+      "id": "ARR-05-a",
+      "expected": "ARR-05",
+      "predicted": "ARR-05",
+      "latency_s": 0.32
+    },
+    {
+      "id": "ARR-05-b",
+      "expected": "ARR-05",
+      "predicted": "ARR-05",
+      "latency_s": 0.36
+    },
+    {
+      "id": "ARR-05-c",
+      "expected": "ARR-05",
+      "predicted": "NONE",
+      "latency_s": 15.83
+    }
+  ],
+  "setup": "Detector = tutor.analyze_test_submission (production path used by /test/evaluate), real LLM chain. Ground truth frozen in eval/fixtures/misconception_cases.json before any run."
+}

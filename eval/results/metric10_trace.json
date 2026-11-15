@@ -1,0 +1,150 @@
+{
+  "metric": "Trace Accuracy",
+  "n_programs": 6,
+  "n_milestones": 17,
+  "matched": 17,
+  "result": "17/17",
+  "rate": 1.0,
+  "rows": [
+    {
+      "id": "TR-01",
+      "title": "Accumulator loop",
+      "trace_ok": true,
+      "n_steps": 10,
+      "error": "",
+      "milestones": [
+        {
+          "description": "before the loop, total is 0",
+          "matched": true,
+          "at_step": 2
+        },
+        {
+          "description": "entering iteration 2 with total=1 (the post-iteration-1 state)",
+          "matched": true,
+          "at_step": 5
+        },
+        {
+          "description": "final total is 6",
+          "matched": true,
+          "at_step": 9
+        }
+      ]
+    },
+    {
+      "id": "TR-02",
+      "title": "Recursive factorial across frames",
+      "trace_ok": true,
+      "n_steps": 13,
+      "error": "",
+      "milestones": [
+        {
+          "description": "outer frame sees n=3",
+          "matched": true,
+          "at_step": 4
+        },
+        {
+          "description": "base-case frame sees n=1",
+          "matched": true,
+          "at_step": 7
+        },
+        {
+          "description": "module scope ends with result=6",
+          "matched": true,
+          "at_step": 12
+        }
+      ]
+    },
+    {
+      "id": "TR-03",
+      "title": "Two-pointer swap",
+      "trace_ok": true,
+      "n_steps": 7,
+      "error": "",
+      "milestones": [
+        {
+          "description": "before swap arr=[3,1,2], pointers i=0 j=2",
+          "matched": true,
+          "at_step": 5
+        },
+        {
+          "description": "after swap arr=[2,1,3]",
+          "matched": true,
+          "at_step": 6
+        }
+      ]
+    },
+    {
+      "id": "TR-04",
+      "title": "While countdown",
+      "trace_ok": true,
+      "n_steps": 9,
+      "error": "",
+      "milestones": [
+        {
+          "description": "first decrement lands n=2",
+          "matched": true,
+          "at_step": 5
+        },
+        {
+          "description": "loop exits with n=0 (condition line sees the final state)",
+          "matched": true,
+          "at_step": 8
+        }
+      ]
+    },
+    {
+      "id": "TR-05",
+      "title": "String built in reverse",
+      "trace_ok": true,
+      "n_steps": 10,
+      "error": "",
+      "milestones": [
+        {
+          "description": "entering iteration 1 with out still empty",
+          "matched": true,
+          "at_step": 3
+        },
+        {
+          "description": "entering iteration 2 with out='a' (the post-iteration-1 state)",
+          "matched": true,
+          "at_step": 5
+        },
+        {
+          "description": "final out='cba'",
+          "matched": true,
+          "at_step": 9
+        }
+      ]
+    },
+    {
+      "id": "TR-06",
+      "title": "Conditional collection build",
+      "trace_ok": true,
+      "n_steps": 15,
+      "error": "",
+      "milestones": [
+        {
+          "description": "empty before the loop",
+          "matched": true,
+          "at_step": 3
+        },
+        {
+          "description": "about to append 2 (evens still empty at the append line)",
+          "matched": true,
+          "at_step": 7
+        },
+        {
+          "description": "checking 3 after 2 was appended (evens=[2])",
+          "matched": true,
+          "at_step": 9
+        },
+        {
+          "description": "final evens=[2,4]",
+          "matched": true,
+          "at_step": 14
+        }
+      ]
+    }
+  ],
+  "setup": "Tracer = dsa_visualizer.tracer.trace_code (production path). Milestones hand-verified BEFORE any run and compared as variable states, never line numbers."
+}

@@ -512,6 +512,25 @@
   body.test-mode .workspace,
   body.test-mode .launch { display: none; }
 
+  /* The quiz screen only exists while quiz-mode is active. Without this base
+     rule the section leaks below the workspace and scrolls into view after the
+     visualization finishes. */
+  .quiz { height: 100%; display: none; background: var(--paper); overflow: hidden; }
+  body.quiz-mode .quiz { display: block; }
+  body.quiz-mode .test,
+  body.quiz-mode .workspace,
+  body.quiz-mode .launch { display: none; }
+  /* Completed-quiz view: the questions list is intentionally empty, so the
+     graded-results panel fills the whole main pane instead of leaving a
+     blank white void below it. */
+  body.quiz-done #quizQuestions { display: none !important; }
+  body.quiz-done .test-results {
+    flex: 1 1 auto;
+    max-height: none;
+    overflow-y: auto;
+    border-top: none;
+  }
+
   .test-grid {
     height: 100%;
     display: grid;
@@ -891,6 +910,42 @@
       </section>
     </div>
   </section>
+
+  <!-- Theory quiz (auto-opens after the coding test concludes) -->
+  <section class="quiz" id="quizScreen">
+    <div class="test-grid">
+      <aside class="test-side">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="launch-eyebrow" style="margin-bottom:0;">Theory quiz</span>
+        </div>
+        <h2 class="test-title" id="quizHeading">Build the theory test…</h2>
+        <p class="test-problem" id="quizProblem">—</p>
+
+        <div class="field">
+          <span class="eyebrow">How this counts</span>
+          <p class="test-note">
+            Three questions check whether you truly understood the concept from the
+            visualization and your coding test: one multiple-choice, one
+            select-all-that-apply, and one short interview answer. Your answers feed
+            your cognitive model — this quiz is taken once.
+          </p>
+        </div>
+
+        <div class="verdict" id="quizVerdict"></div>
+        <div class="test-status-strip" id="quizStatus">Waiting for the quiz to be generated…</div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button id="btnQuizSubmit" class="mini-btn accent" disabled>Submit quiz</button>
+          <button id="btnQuizSkip" class="mini-btn">Skip quiz</button>
+          <button id="btnQuizBack" class="mini-btn">Back to test</button>
+        </div>
+      </aside>
+
+      <section class="test-main">
+        <div id="quizQuestions" style="display:flex; flex-direction:column; gap:18px; padding:16px 4px; overflow:auto;"></div>
+        <div class="test-results" id="quizResults"></div>
+      </section>
+    </div>
+  </section>
 </main>
 
 <!-- Learner / cognitive-model drawer -->
@@ -1191,6 +1246,11 @@
     sessionProblemText = problemInput.value.trim();
     vizComplete = false;
     testSession = null;
+    lastSeededSuiteId = null;
+    quizTriggered = false;
+    quizData = null;
+    document.body.classList.remove("quiz-mode");
+    document.body.classList.remove("quiz-done");
     btnTakeTest.style.display = "inline-flex";
     btnTakeTest.disabled = true;
     btnTakeTest.title = "Finish the visualization first";
@@ -1208,6 +1268,11 @@
     // Reset the test gate for the next session.
     vizComplete = false;
     testSession = null;
+    lastSeededSuiteId = null;
+    quizTriggered = false;
+    quizData = null;
+    document.body.classList.remove("quiz-mode");
+    document.body.classList.remove("quiz-done");
     btnTakeTest.style.display = "none";
     btnTakeTest.disabled = true;
     btnTakeTest.title = "Finish the visualization first";
@@ -1228,11 +1293,25 @@
   const entryFunctionLabel = document.getElementById("entryFunctionLabel");
   const monacoHost = document.getElementById("monacoHost");
 
+  // Theory quiz phase elements
+  const quizHeading   = document.getElementById("quizHeading");
+  const quizProblem   = document.getElementById("quizProblem");
+  const quizVerdict   = document.getElementById("quizVerdict");
+  const quizStatus    = document.getElementById("quizStatus");
+  const quizQuestions = document.getElementById("quizQuestions");
+  const quizResultsEl = document.getElementById("quizResults");
+  const btnQuizSubmit = document.getElementById("btnQuizSubmit");
+  const btnQuizSkip   = document.getElementById("btnQuizSkip");
+  const btnQuizBack   = document.getElementById("btnQuizBack");
+
   let vizComplete = false;
   let testSession = null;        // {suite_id, starter_code, entry_function, cases, ...}
   let testAttemptsUsed = 0;
   let testMaxAttempts = 3;
   let sessionProblemText = "";
+  let quizTriggered = false;     // auto-open guard, one per session
+  let quizData = null;           // generate/submit state {quiz_id, questions, ...}
+  let lastSeededSuiteId = null;  // suite whose starter_code currently fills the editor
 
   function escHtml(s) {
     return String(s == null ? "" : s)
@@ -1549,22 +1628,25 @@
       updateAttempts();
       setTestStatus(data.offline
         ? "LLM offline — loaded a verified template test for this concept."
-        : "Write your solution, then run it against the test cases.");
+        : "Write your solution, then run it against the test cases. The theory quiz opens automatically once the test concludes (you pass, or all scored attempts are used).");
       btnTestRun.disabled = false;
 
       try {
         await ensureMonaco();
-        // Seed the starter code only into an EMPTY editor: never clobber code
-        // the learner (or an automation client) already wrote while Monaco was
-        // still loading.
-        if (!getEditorValue().trim()) {
+        // Every openTestWorkspace() call generates a NEW suite (fresh suite_id),
+        // so the editor must be reset to the new test's starter code — keeping
+        // the previous test's solution around is exactly the "stale editor"
+        // bug. Only PRESERVE code that belongs to the same suite.
+        if (lastSeededSuiteId !== data.suite_id || !getEditorValue().trim()) {
           setEditorValue(data.starter_code || "");
+          lastSeededSuiteId = data.suite_id || null;
         }
         applyTestEditorTheme();
       } catch (monacoErr) {
         console.warn("Monaco unavailable, using textarea fallback:", monacoErr);
-        if (!getEditorValue().trim()) {
+        if (lastSeededSuiteId !== data.suite_id || !getEditorValue().trim()) {
           setEditorValue(data.starter_code || "");
+          lastSeededSuiteId = data.suite_id || null;
         }
       }
     } catch (err) {
@@ -1613,7 +1695,7 @@
       if (scored) {
         line = allPassed
           ? `All ${res.results.length} cases passed — misconception ${res.misconception_id} weakened by ${Math.abs(res.misconception_delta)}%. ${Math.max(0, res.max_attempts - testAttemptsUsed)} scored attempt(s) left.`
-          : `${failedN} case(s) failed — misconception ${res.misconception_id} strengthened by ${res.misconception_delta}%. ${Math.max(0, res.max_attempts - testAttemptsUsed)} scored attempt(s) left.`;
+          : `${failedN} case(s) failed — misconception ${res.misconception_id} strengthened by ${res.misconception_delta}%. ${Math.max(0, res.max_attempts - testAttemptsUsed)} scored attempt(s) left. You get the theory quiz after you pass or use every scored attempt.`;
       } else {
         line = allPassed
           ? "All cases passed — attempt limit reached, so this run is feedback only."
@@ -1623,6 +1705,15 @@
 
       if (res.clm_state && window.onChatCLMUpdated) window.onChatCLMUpdated(res.clm_state);
       else if (learnerId) loadLearnerConcepts(learnerId);
+
+      // Auto-trigger the theory quiz once the coding test has conclusively ended:
+      // passed on any scored attempt, or exhausted all scored attempts.
+      const concluded = (res.status === "scored" || res.status === "attempt_limit") &&
+        (res.all_passed || (res.attempts_used || 0) >= (res.max_attempts || testMaxAttempts));
+      if (concluded && !quizTriggered) {
+        quizTriggered = true;
+        setTimeout(() => { openQuizWorkspace(); }, 600);
+      }
     } catch (err) {
       setTestStatus("Evaluation failed: " + (err.message || err), "danger");
     } finally {
@@ -1632,6 +1723,305 @@
 
   btnTakeTest.addEventListener("click", openTestWorkspace);
   btnTestRun.addEventListener("click", runTestSubmission);
+
+  // ------------------------------ Theory quiz phase ------------------------------
+  function setQuizStatus(text, kind) {
+    quizStatus.textContent = text;
+    quizStatus.style.color = kind === "danger" ? "var(--danger)"
+      : kind === "ok" ? "var(--ok)" : "var(--ink-3)";
+  }
+
+  function setQuizVerdict(html) {
+    quizVerdict.style.display = "block";
+    quizVerdict.innerHTML = html;
+  }
+
+  async function openQuizWorkspace() {
+    const learnerId = learnerSelect.value;
+    const concept = conceptSelect.value;
+    const problem = sessionProblemText || problemInput.value.trim();
+
+    if (!learnerId || !concept) {
+      setTestStatus("Select a learner and concept before the theory quiz.", "danger");
+      return;
+    }
+
+    document.body.classList.add("test-mode");
+    document.body.classList.add("quiz-mode");
+    document.body.classList.remove("quiz-done");
+    closeLearnerDrawer();
+    quizResultsEl.classList.add("hidden-empty");
+    quizQuestions.innerHTML = "";
+    quizVerdict.style.display = "none";
+    btnQuizSubmit.disabled = true;
+    setQuizStatus("Checking your theory-quiz history for this concept…", "signal");
+
+    // One quiz per (learner, concept, test-suite): if THIS test's quiz is
+    // already finished, show the stored outcome instead of hitting
+    // /quiz/generate (which answers 409). A new test unlocks a new quiz.
+    const suiteId = testSession ? testSession.suite_id : null;
+    try {
+      const st = await window.cogniDSA.getQuizState(learnerId, concept, suiteId);
+      if (st && (st.status === "submitted" || st.status === "skipped")) {
+        renderQuizAlreadyDone(st);
+        return;
+      }
+    } catch (stateErr) {
+      console.warn("quiz-state check failed, generating anyway:", stateErr);
+    }
+
+    setQuizStatus("Generating three theory questions from your visualization and code…", "signal");
+
+    try {
+      const quiz = await window.cogniDSA.generateQuiz({
+        learner_id: learnerId,
+        concept: concept,
+        problem: problem,
+        suite_id: testSession ? testSession.suite_id : null,
+        code: getEditorValue(),
+      });
+      quizData = quiz;
+      quizHeading.textContent = "Theory check";
+      quizProblem.textContent = quiz.problem || "";
+      renderQuiz(quiz);
+      const resumed = quiz.status === "resumed";
+      setQuizStatus(
+        (resumed ? "Resumed your in-progress quiz. " : "") +
+        "Answer all three questions, then submit — this quiz is taken once.",
+        "signal"
+      );
+      btnQuizSubmit.disabled = false;
+    } catch (err) {
+      const msg = String((err && err.message) || err);
+      if (/already (completed|submitted|skipped)/i.test(msg)) {
+        // Belt-and-suspenders: the history check above missed it (e.g. a race).
+        const suiteId = testSession ? testSession.suite_id : null;
+        try {
+          const st = await window.cogniDSA.getQuizState(learnerId, concept, suiteId);
+          renderQuizAlreadyDone(st || { status: "submitted" });
+        } catch (_e) {
+          renderQuizAlreadyDone({ status: "submitted" });
+        }
+        return;
+      }
+      setQuizStatus("Could not load the quiz: " + msg, "danger");
+    }
+  }
+
+  function renderQuizAlreadyDone(state) {
+    const results = (state && state.results) || [];
+    document.body.classList.add("quiz-done");
+    quizHeading.textContent = "Theory check — already completed";
+    const takenFor = state && state.problem ? ' You took it for: "' + state.problem + '".' : "";
+    quizProblem.textContent =
+      "You have already taken the theory quiz for this concept." + takenFor +
+      " Retakes are not allowed — this quiz is taken once, and your cognitive model was already updated.";
+    // Restore the sanitized questions so the graded rows can map answer
+    // indices back to the actual option text ("Correct answer(s): 0" alone
+    // is meaningless to a learner).
+    quizData = state && state.questions && state.questions.length
+      ? { quiz_id: state.quiz_id || null, problem: state.problem || "", questions: state.questions }
+      : quizData;
+    quizQuestions.innerHTML = "";
+    btnQuizSubmit.disabled = true;
+    btnQuizSkip.disabled = true;
+    if (results.length) {
+      // Reuse the graded-results view exactly as after a fresh submission.
+      renderQuizResults({ results: results });
+      setQuizStatus("This theory quiz is finished. Your final result is shown below.", "ok");
+    } else {
+      quizResultsEl.classList.add("hidden-empty");
+      setQuizStatus(
+        state && state.status === "skipped"
+          ? "You skipped this theory quiz earlier — skipped quizzes cannot be retaken or graded."
+          : "This theory quiz is finished. Retakes are not allowed.",
+        "signal"
+      );
+    }
+  }
+
+  function renderQuiz(quiz) {
+    quiz.optionsOrder = {};
+    quizQuestions.innerHTML = "";
+    quiz.questions.forEach((q, i) => {
+      const wrap = document.createElement("div");
+      wrap.className = "field";
+      wrap.id = "quizQ" + i;
+
+      const label = document.createElement("span");
+      label.className = "eyebrow";
+      label.textContent =
+        (i + 1) + " · " + (q.q_type === "mcq" ? "Multiple choice — one answer"
+          : q.q_type === "msq" ? "Select all that apply"
+          : "Interview — short written answer");
+      wrap.appendChild(label);
+
+      const stem = document.createElement("p");
+      stem.style.cssText = "font-size:14px;line-height:1.6;color:var(--ink);margin:6px 0 10px;";
+      stem.textContent = q.text || "";
+      wrap.appendChild(stem);
+
+      if (q.q_type === "mcq") {
+        const order = quiz.optionsOrder[i] = shuffle([0, 1, 2, 3]);
+        order.forEach(origIdx => {
+          const row = document.createElement("label");
+          row.style.cssText = "display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink);padding:6px 0;cursor:pointer;";
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = "quiz-q" + i;
+          radio.value = String(origIdx);
+          row.appendChild(radio);
+          const span = document.createElement("span");
+          span.textContent = q.options[origIdx];
+          row.appendChild(span);
+          wrap.appendChild(row);
+        });
+      } else if (q.q_type === "msq") {
+        const original = q.options.map((_, k) => k);
+        const order = quiz.optionsOrder[i] = shuffle(original);
+        order.forEach(origIdx => {
+          const row = document.createElement("label");
+          row.style.cssText = "display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--ink);padding:6px 0;cursor:pointer;";
+          const box = document.createElement("input");
+          box.type = "checkbox";
+          box.dataset.q = String(i);
+          box.value = String(origIdx);
+          row.appendChild(box);
+          const span = document.createElement("span");
+          span.textContent = q.options[origIdx];
+          row.appendChild(span);
+          wrap.appendChild(row);
+        });
+      } else {
+        const area = document.createElement("textarea");
+        area.id = "quizAnswer" + i;
+        area.rows = 5;
+        area.placeholder = "Explain in your own words…";
+        area.style.cssText = "width:100%;max-width:760px;font-family:var(--font-ui);font-size:13px;line-height:1.6;padding:10px;border:1px solid var(--rule-soft);background:transparent;color:var(--ink);resize:vertical;";
+        wrap.appendChild(area);
+      }
+      quizQuestions.appendChild(wrap);
+    });
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  async function runQuizSubmission() {
+    if (!quizData || btnQuizSubmit.disabled) return;
+    const answers = [];
+
+    for (let i = 0; i < 3; i++) {
+      const q = quizData.questions[i];
+      if (q.q_type === "mcq") {
+        const pick = document.querySelector('input[name="quiz-q' + i + '"]:checked');
+        if (!pick) { setQuizStatus("Answer question " + (i + 1) + " before submitting.", "danger"); return; }
+        answers.push({ q_index: i, selected: parseInt(pick.value, 10) });
+      } else if (q.q_type === "msq") {
+        const boxes = Array.from(document.querySelectorAll('input[type="checkbox"][data-q="' + i + '"]'))
+          .filter(b => b.checked)
+          .map(b => parseInt(b.value, 10));
+        if (!boxes.length) { setQuizStatus("Select at least one option for question " + (i + 2) + ".", "danger"); return; }
+        answers.push({ q_index: i, selected: boxes });
+      } else {
+        const area = document.getElementById("quizAnswer" + i);
+        const text = (area ? area.value : "").trim();
+        if (!text) { setQuizStatus("Write your answer for question " + (i + 1) + ".", "danger"); return; }
+        answers.push({ q_index: i, answer: text });
+      }
+    }
+
+    btnQuizSubmit.disabled = true;
+    btnQuizSkip.disabled = true;
+    setQuizStatus("Grading… (your interview answer is judged against the concept)", "signal");
+    try {
+      const res = await window.cogniDSA.submitQuiz({
+        learner_id: learnerSelect.value,
+        concept: conceptSelect.value,
+        quiz_id: quizData.quiz_id,
+        answers: answers,
+      });
+      if (res.status === "skipped") { setQuizStatus("Quiz skipped.", "signal"); return; }
+      renderQuizResults(res);
+      setQuizStatus("Quiz graded — your cognitive model has been updated.", "ok");
+      if (res.clm_state && window.onChatCLMUpdated) window.onChatCLMUpdated(res.clm_state);
+      else loadLearnerConcepts(learnerSelect.value);
+    } catch (err) {
+      setQuizStatus("Submission failed: " + (err.message || err), "danger");
+      btnQuizSubmit.disabled = false;
+    } finally {
+      btnQuizSkip.disabled = false;
+    }
+  }
+
+  function renderQuizResults(res) {
+    quizResultsEl.classList.remove("hidden-empty");
+    quizResultsEl.innerHTML = "";
+    res.results.forEach(r => {
+      const row = document.createElement("div");
+      row.style.cssText = "border:1px solid var(--rule-soft);padding:12px;margin:8px 0;";
+      const head = document.createElement("div");
+      head.style.cssText = "font-weight:600;font-size:13px;color:" + (r.passed ? "var(--ok)" : "var(--danger)") + ";";
+      head.textContent = (r.passed ? "✓ Question " + (r.q_index + 1) + " passed" : "✗ Question " + (r.q_index + 1) + " not passed")
+        + (r.offline ? " (graded offline)" : "");
+      row.appendChild(head);
+
+      const why = document.createElement("div");
+      why.style.cssText = "font-size:12px;color:var(--ink-3);margin-top:6px;line-height:1.6;";
+      why.textContent = r.why || "";
+      row.appendChild(why);
+
+      if (r.q_type !== "interview" && r.correct && r.correct.length) {
+        const q = quizData && quizData.questions ? quizData.questions[r.q_index] : null;
+        const correct = r.correct.map(ci => (q && q.options ? q.options[ci] : String(ci))).join(" | ");
+        const cLine = document.createElement("div");
+        cLine.style.cssText = "font-size:12px;color:var(--ink-3);margin-top:4px;";
+        cLine.textContent = "Correct answer(s): " + correct;
+        row.appendChild(cLine);
+      }
+      if (r.applied_delta != null) {
+        const dLine = document.createElement("div");
+        dLine.style.cssText = "font-size:12px;color:var(--ink-3);margin-top:4px;";
+        dLine.textContent = "Misconception " + (r.target_misconception || "—") + " moved by " + r.applied_delta + "%.";
+        row.appendChild(dLine);
+      }
+      quizResultsEl.appendChild(row);
+    });
+    const passedCount = res.results.filter(r => r.passed).length;
+    setQuizVerdict(passedCount + " of 3 theory checks passed.");
+  }
+
+  async function skipQuiz() {
+    if (!quizData) return;
+    btnQuizSkip.disabled = true;
+    try {
+      await window.cogniDSA.submitQuiz({
+        learner_id: learnerSelect.value,
+        concept: conceptSelect.value,
+        quiz_id: quizData.quiz_id,
+        skip: true,
+      });
+      quizData = null;
+      document.body.classList.remove("quiz-mode");
+      setTestStatus("Theory quiz skipped — returning to the coding test.", "signal");
+    } catch (err) {
+      setQuizStatus("Skip failed: " + (err.message || err), "danger");
+      btnQuizSkip.disabled = false;
+    }
+  }
+
+  btnQuizSubmit.addEventListener("click", runQuizSubmission);
+  btnQuizSkip.addEventListener("click", skipQuiz);
+  btnQuizBack.addEventListener("click", () => {
+    document.body.classList.remove("quiz-mode");
+    document.body.classList.remove("quiz-done");
+  });
 
   btnNewSession.addEventListener("click", leaveWorkspace);
 
@@ -1661,7 +2051,7 @@
       const result = await window.cogniDSA.runSession(learnerId, concept, problem);
 
       if (result.rejected) {
-        statusBox.textContent = "Not a valid DSA problem: " + (result.rejection_reason || "try rephrasing it.");
+        statusBox.textContent = result.rejection_reason || "Only DSA problems are allowed, nothing else.";
         statusBox.style.color = "var(--danger)";
         statusBox.style.borderLeftColor = "var(--danger)";
       } else if (result.output_path) {

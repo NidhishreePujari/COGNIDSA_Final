@@ -1,0 +1,234 @@
+{
+  "metric": "Intervention Accuracy",
+  "n_cases": 12,
+  "correct": 12,
+  "result": "12/12",
+  "rate": 1.0,
+  "rows": [
+    {
+      "id": "IN-01",
+      "kind": "adaptation",
+      "expected": {
+        "severity": "high",
+        "mss": 0.85,
+        "pacing_multiplier": 0.5,
+        "explanation_depth": "extended",
+        "emphasis": [
+          "call_stack_panel",
+          "variable_inspector",
+          "step_breakdown"
+        ],
+        "hint_style": "scaffolded"
+      },
+      "got": {
+        "severity": "high",
+        "mss": 0.85,
+        "pacing_multiplier": 0.5,
+        "explanation_depth": "extended",
+        "emphasis": [
+          "call_stack_panel",
+          "variable_inspector",
+          "step_breakdown"
+        ],
+        "hint_style": "scaffolded",
+        "learner_id": "eval_int_high_rec",
+        "concept": "recursion"
+      },
+      "mismatches": [],
+      "agreed": true
+    },
+    {
+      "id": "IN-02",
+      "kind": "adaptation",
+      "expected": {
+        "severity": "high",
+        "mss": 0.85,
+        "pacing_multiplier": 0.5,
+        "explanation_depth": "extended",
+        "emphasis": [
+          "pointer_track",
+          "variable_inspector",
+          "step_breakdown"
+        ],
+        "hint_style": "scaffolded"
+      },
+      "got": {
+        "severity": "high",
+        "mss": 0.85,
+        "pacing_multiplier": 0.5,
+        "explanation_depth": "extended",
+        "emphasis": [
+          "pointer_track",
+          "variable_inspector",
+          "step_breakdown"
+        ],
+        "hint_style": "scaffolded",
+        "learner_id": "eval_int_high_arr",
+        "concept": "arrays_two_pointer"
+      },
+      "mismatches": [],
+      "agreed": true
+    },
+    {
+      "id": "IN-03",
+      "kind": "adaptation",
+      "expected": {
+        "severity": "moderate",
+        "mss": 0.5,
+        "pacing_multiplier": 0.75,
+        "explanation_depth": "medium",
+        "emphasis": [
+          "swap_tracker"
+        ],
+        "hint_style": "guided"
+      },
+      "got": {
+        "severity": "moderate",
+        "mss": 0.5,
+        "pacing_multiplier": 0.75,
+        "explanation_depth": "medium",
+        "emphasis": [
+          "swap_tracker"
+        ],
+        "hint_style": "guided",
+        "learner_id": "eval_int_mod_sort",
+        "concept": "sorting"
+      },
+      "mismatches": [],
+      "agreed": true
+    },
+    {
+      "id": "IN-04",
+      "kind": "adaptation",
+      "expected": {
+        "severity": "moderate",
+        "mss": 0.5,
+        "pacing_multiplier": 0.75,
+        "explanation_depth": "medium",
+        "emphasis": [
+          "call_stack_panel"
+        ],
+        "hint_style": "guided"
+      },
+      "got": {
+        "severity": "moderate",
+        "mss": 0.5,
+        "pacing_multiplier": 0.75,
+        "explanation_depth": "medium",
+        "emphasis": [
+          "call_stack_panel"
+        ],
+        "hint_style": "guided",
+        "learner_id": "eval_int_mod_rec",
+        "concept": "recursion"
+      },
+      "mismatches": [],
+      "agreed": true
+    },
+    {
+      "id": "IN-05",
+      "kind": "adaptation",
+      "expected": {
+        "severity": "low",
+        "mss": 0.2,
+        "pacing_multiplier": 1.0,
+        "explanation_depth": "brief",
+        "emphasis": [
+          "standard"
+        ],
+        "hint_style": "minimal"
+      },
+      "got": {
+        "severity": "low",
+        "mss": 0.2,
+        "pacing_multiplier": 1.0,
+        "explanation_depth": "brief",
+        "emphasis": [
+          "standard"
+        ],
+        "hint_style": "minimal",
+        "learner_id": "eval_int_low_arr",
+        "concept": "arrays_two_pointer"
+      },
+      "mismatches": [],
+      "agreed": true
+    },
+    {
+      "id": "IN-06",
+      "kind": "adaptation",
+      "expected": {
+        "severity": "low",
+        "mss": 0.2,
+        "pacing_multiplier": 1.0,
+        "explanation_depth": "brief",
+        "emphasis": [
+          "standard"
+        ],
+        "hint_style": "minimal"
+      },
+      "got": {
+        "severity": "low",
+        "mss": 0.2,
+        "pacing_multiplier": 1.0,
+        "explanation_depth": "brief",
+        "emphasis": [
+          "standard"
+        ],
+        "hint_style": "minimal",
+        "learner_id": "eval_int_low_sort",
+        "concept": "sorting"
+      },
+      "mismatches": [],
+      "agreed": true
+    },
+    {
+      "id": "IN-07",
+      "kind": "targeting",
+      "expected": "SORT-02",
+      "got": "SORT-02",
+      "agreed": true,
+      "note": "question's own target wins over the strongest score"
+    },
+    {
+      "id": "IN-08",
+      "kind": "targeting",
+      "expected": "SORT-01",
+      "got": "SORT-01",
+      "agreed": true,
+      "note": "no target -> strongest tracked misconception"
+    },
+    {
+      "id": "IN-09",
+      "kind": "targeting",
+      "expected": "ARR-03",
+      "got": "ARR-03",
+      "agreed": true,
+      "note": "explicit NONE target -> strongest fallback"
+    },
+    {
+      "id": "IN-10",
+      "kind": "targeting",
+      "expected": null,
+      "got": null,
+      "agreed": true,
+      "note": "nothing tracked -> None"
+    },
+    {
+      "id": "IN-11",
+      "kind": "targeting",
+      "expected": "REC-05",
+      "got": "REC-05",
+      "agreed": true,
+      "note": "target set with no scores -> target still wins"
+    },
+    {
+      "id": "IN-12",
+      "kind": "targeting",
+      "expected": "SORT-01",
+      "got": "SORT-01",
+      "agreed": true,
+      "note": "tie at the top -> first strongest wins"
+    }
+  ],
+  "setup": "Part A drives server._template_session_result (the production /session path) against CLM rows seeded with known severity; the rubric (mss_engine severity bands) was frozen from the code BEFORE any run. Part B: quiz_engine.resolve_target_misconception."
+}

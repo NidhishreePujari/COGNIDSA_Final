@@ -9,12 +9,21 @@ latency step-wise responses.
 """
 
 import json
+import time
 from typing import Any, Optional
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_openai import ChatOpenAI
 
 from dsa_visualizer.config import settings
-from dsa_visualizer.llm import ask_llm, invoke_with_deadline
+from dsa_visualizer.llm import (
+    ask_llm,
+    invoke_with_deadline,
+    build_llm_targets as build_canonical_targets,
+    is_model_cooled,
+    note_rate_limit,
+    budget_wait,
+    record_llm_usage,
+)
 from misconception_math import clamp_delta, severity_magnitude
 
 TUTOR_SYSTEM_PROMPT = """You are CogniDSA's friendly and expert DSA Tutor.
@@ -29,12 +38,14 @@ YOUR ROLE:
 
 
 TUTOR_CANDIDATE_MODELS = [
-    "nvidia/nemotron-3-nano-30b-a3b:free",
+    # Verified live on OpenRouter's free tier (2026-11-11): the old
+    # qwen3.8-27b:free / llama-3.x:free slugs now 404 as "unavailable for free".
     "nvidia/nemotron-3.5-lightning:free",
-    "z-ai/glm-5.2:free",
-    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-super-vl:free",
     "google/gemma-4-31b-it:free",
-    "meta-llama/llama-3.3-70b-instruct:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "cohere/north-mini-code:free",
+    "liquid/lfm-2.5-2.6b:free",
 ]
 
 
@@ -61,17 +72,25 @@ def get_tutor_llm(
 ) -> BaseChatModel:
     """Return a specialized low-latency LLM client for Step-Wise Help Chat (Groq / Llama / OpenRouter)."""
     provider = settings.tutor_llm_provider.lower()
+    chosen_model = model or settings.tutor_model or "llama-3.3-70b-versatile"
+    reasoning_kw: dict = {}
+    if chosen_model.startswith("openai/gpt-oss"):
+        # Reasoning-capable: keep hidden chain-of-thought from eating the
+        # 512-token tutor budget (passed explicitly to avoid the
+        # model_kwargs deprecation warning).
+        reasoning_kw = {"reasoning_effort": "low"}
 
     # 1. Direct Groq API integration (high speed Llama inference)
     if provider == "groq" and settings.is_groq_configured:
         return ChatOpenAI(
-            model=model or settings.tutor_model or "llama-3.3-70b-versatile",
+            model=chosen_model,
             api_key=settings.groq_api_key,
             base_url="https://api.groq.com/openai/v1",
             temperature=temperature,
             max_tokens=max_tokens,
             max_retries=1,
             request_timeout=timeout,
+            **reasoning_kw,
         )
 
     # 2. OpenRouter provider using specific instruct chat models (never generic moderation models)
@@ -84,6 +103,7 @@ def get_tutor_llm(
         max_tokens=max_tokens,
         max_retries=1,
         request_timeout=timeout,
+        **reasoning_kw,
         default_headers={
             "HTTP-Referer": "http://localhost",
             "X-Title": "CogniDSA State-Wise Tutor",
@@ -98,21 +118,39 @@ def ask_tutor_llm(
     max_tokens: int = 512,
     timeout: float = 12.0,
 ) -> str:
-    """Execute tutor LLM call with candidate rotation and safety filtering."""
-    # Build list of candidate models to try
-    models_to_try = []
-    if settings.is_groq_configured:
-        models_to_try.append(settings.tutor_model or "llama-3.3-70b-versatile")
-    if settings.llm_model and settings.llm_model != "openrouter/free":
-        models_to_try.append(settings.llm_model)
-    for m in TUTOR_CANDIDATE_MODELS:
-        if m not in models_to_try:
-            models_to_try.append(m)
+    """Execute tutor LLM call with candidate rotation and safety filtering.
+
+    Walks the canonical (provider, model, options) chain so every candidate is
+    queried at the RIGHT endpoint: a Groq model name goes to Groq and an
+    OpenRouter ``:free`` slug to OpenRouter. Previously the endpoint was picked
+    once from ``TUTOR_LLM_PROVIDER``, so OpenRouter model names were sent to
+    Groq and each printed a "model not found" 404 in the terminal.
+
+    Each Groq model has its own ~8k TPM bucket, so a rate-limited model is
+    parked individually (its own cooldown) and rotation moves to the next
+    candidate immediately.
+    """
+    from dsa_visualizer.llm import (
+        build_llm_targets,
+        get_llm,
+        invoke_with_deadline,
+        is_model_cooled,
+        note_rate_limit,
+    )
 
     last_error = None
-    for model_name in models_to_try:
+    for provider, model_name, opts in build_llm_targets():
         try:
-            llm = get_tutor_llm(temperature=temperature, max_tokens=max_tokens, model=model_name, timeout=timeout)
+            if provider and is_model_cooled(provider, model_name):
+                continue  # this model's own TPM bucket is empty — next candidate
+            llm = get_llm(
+                temperature=temperature,
+                max_tokens=max_tokens,
+                model=model_name,
+                timeout=timeout,
+                provider=provider or None,
+                model_kwargs=opts or None,
+            )
             response = invoke_with_deadline(
                 llm,
                 [("system", system_prompt), ("user", user_prompt)],
@@ -127,6 +165,8 @@ def ask_tutor_llm(
         except Exception as exc:
             last_error = exc
             print(f"  Tutor model {model_name} error: {exc}. Trying next candidate...", flush=True)
+            if provider and note_rate_limit(provider, model_name, exc) is not None:
+                continue  # rate-limited: park THIS model only, move on
 
     # Fallback to general ask_llm
     try:
@@ -303,10 +343,19 @@ def get_structured_classifier_llm(
     model: Optional[str] = None,
     provider_override: Optional[str] = None,
     timeout: float = 8.0,
+    model_kwargs: Optional[dict] = None,
 ) -> BaseChatModel:
     """Return an LLM client configured with JSON response format for structured classification."""
     provider = provider_override or settings.tutor_llm_provider.lower()
     chosen_model = model or settings.classifier_model
+    merged_kwargs = dict(model_kwargs or {})
+    merged_kwargs.setdefault("response_format", {"type": "json_object"})
+    if provider == "groq" and settings.is_groq_configured and str(chosen_model).startswith("openai/gpt-oss"):
+        merged_kwargs.setdefault("reasoning_effort", "low")
+    # reasoning_effort is a first-class ChatOpenAI parameter — extract it so it
+    # is not duplicated inside model_kwargs (which raises a UserWarning).
+    reasoning_effort = merged_kwargs.pop("reasoning_effort", None)
+    reasoning_kw = {"reasoning_effort": reasoning_effort} if reasoning_effort else {}
 
     if provider == "groq" and settings.is_groq_configured:
         return ChatOpenAI(
@@ -318,10 +367,11 @@ def get_structured_classifier_llm(
             max_retries=0,
             timeout=timeout,
             request_timeout=timeout,
-            model_kwargs={"response_format": {"type": "json_object"}},
+            model_kwargs=merged_kwargs,
+            **reasoning_kw,
         )
 
-    target_model = model or settings.fallback_model or "qwen/qwen3.8-27b:free"
+    target_model = model or settings.fallback_model or "nvidia/nemotron-3.5-lightning:free"
     return ChatOpenAI(
         model=target_model,
         api_key=settings.openrouter_api_key,
@@ -331,7 +381,8 @@ def get_structured_classifier_llm(
         max_retries=0,
         timeout=timeout,
         request_timeout=timeout,
-        model_kwargs={"response_format": {"type": "json_object"}},
+        model_kwargs=merged_kwargs,
+        **reasoning_kw,
         default_headers={
             "HTTP-Referer": "http://localhost",
             "X-Title": "CogniDSA Structured Classifier",
@@ -409,24 +460,19 @@ Learner's Question:
 
 Classify into the required JSON object:"""
 
-    # Build sequence of execution targets: (provider, model_name)
-    targets = []
-    if settings.is_groq_configured:
-        groq_m = settings.groq_model or settings.classifier_model or "qwen/qwen3.8-27b"
-        targets.append(("groq", groq_m))
-    
-    if settings.is_openrouter_configured:
-        fallback_m = settings.fallback_model or "openrouter/free"
-        targets.append(("openrouter", fallback_m))
-        if fallback_m != "qwen/qwen3.8-27b:free":
-            targets.append(("openrouter", "qwen/qwen3.8-27b:free"))
+    # Build sequence of execution targets from the canonical chain:
+    # (provider, model_name, model_options)
+    targets = build_llm_targets()
 
-    for provider, model_name in targets:
+    for provider, model_name, model_opts in targets:
         try:
+            if is_model_cooled(provider, model_name):
+                continue  # this model's own TPM bucket is empty — next model
             llm = get_structured_classifier_llm(
                 model=model_name,
                 provider_override=provider,
                 timeout=6.0,
+                model_kwargs=model_opts,
             )
             res = invoke_with_deadline(
                 llm,
@@ -474,6 +520,7 @@ Classify into the required JSON object:"""
                 }
         except Exception as exc:
             # Continue to next candidate model or fallback
+            note_rate_limit(provider, model_name, exc)  # parks the model on 429
             pass
 
     # Offline / signature fallback
@@ -534,17 +581,14 @@ RULES:
 """
 
 
-def build_llm_targets() -> list[tuple[str, str]]:
-    """(provider, model) candidates for test-phase calls — Groq first, then OpenRouter."""
-    targets: list[tuple[str, str]] = []
-    if settings.is_groq_configured:
-        targets.append(("groq", settings.groq_model or settings.classifier_model or "qwen/qwen3.8-27b"))
-    if settings.is_openrouter_configured:
-        fallback_m = settings.fallback_model or "openrouter/free"
-        targets.append(("openrouter", fallback_m))
-        if fallback_m != "qwen/qwen3.8-27b:free":
-            targets.append(("openrouter", "qwen/qwen3.8-27b:free"))
-    return targets
+def build_llm_targets() -> "list[tuple[str, str, dict]]":
+    """(provider, model, options) candidates for test-phase calls.
+
+    Delegates to the canonical chain in ``llm.py`` (Groq: gpt-oss-120b →
+    gpt-oss-20b → qwen3.8-27b, each with its own ~8k TPM bucket; then the
+    OpenRouter fallbacks). Kept here so tests can monkeypatch this name.
+    """
+    return build_canonical_targets()
 
 
 TEST_ANALYSIS_PROMPT = """You are an expert DSA Educational Pedagogy Diagnostic Classifier for CODING TEST submissions.
@@ -557,38 +601,34 @@ You MUST respond strictly with a valid JSON object matching this schema:
   "rationale": "<one concise sentence explaining the diagnosis>"
 }
 
-CANONICAL MISCONCEPTION TAXONOMY (same as the chat classifier):
-- ARR-01: Pointer crossing without bounds verification.
-- ARR-02: Index vs. value conflation.
-- ARR-03: Off-by-one boundary.
-- ARR-04: Uncoordinated dual pointer movement or unintended pointer reset.
-- ARR-05: Subarray slice reference mutation assumption.
-- REC-01: Missing, unreachable, or infinite recursion base case.
-- REC-02: Improper return value propagation in recursive calls.
-- REC-03: Assuming stack frames share local state across recursive levels.
-- REC-04: Assuming recursive branches execute concurrently/in parallel.
-- REC-05: Recursive algorithm misuse (using recursion where iteration or aggregating wrong branch).
-- SORT-01: Direct assignment overwrite instead of variable swap.
-- SORT-02: Premature termination assumption (sorted before passes complete).
-- SORT-03: Wrong comparison operator or wrong pass-window.
-- SORT-04: Unhandled duplicate/stable-order edge cases.
-- SORT-05: Mutating input while iterating over it.
+CANONICAL MISCONCEPTION TAXONOMY (definitions and signatures are authoritative):
+- ARR-01: Pointer crossing without bounds check — inner pointer loops (e.g. `while s[i] != s[j]: i += 1`) lack the `left < right` guard, so pointers run off the array/string (IndexError) or read crossed elements.
+- ARR-02: Index vs. value conflation — comparing an element to a bare index (`s[i] != j`), keying a dict by index (`seen[i] = v`) instead of by value, or returning values where indices were requested.
+- ARR-03: Off-by-one boundary — exclusive bound used as inclusive (`right = len(nums)`), window size computed as `right - left` instead of `right - left + 1`, or stopping one element/step early.
+- ARR-04: Uncoordinated dual pointer movement — both pointers advanced in lock-step, or one jumps extra, regardless of the comparison outcome, skipping valid segments.
+- ARR-05: Slice aliasing illusion — mutating a slice copy (`nums[:k]`, `arr[left:right]`) expecting the original list to change; slices are copies, not live views.
+- REC-01: Missing or unreachable base case — recursion with no base-case check, the base check placed AFTER the recursive call, or the base covering only a narrower boundary than the guaranteed call (RecursionError or never-terminating chain).
+- REC-02: Missing return-value propagation — a recursive result is computed but not returned, or a recursive helper is called without `return`, so intermediate frames yield None.
+- REC-03: Shared-state pollution across frames — a shared list/path/accumulator is mutated before a recursive call without being undone afterwards (missing pop/backtrack), so later branches see polluted state.
+- REC-04: Parallel-branch illusion — multiple recursive branches treated as one stream: branch results combined with `or` or `max` instead of summing, a second assignment overwriting the first branch's result, only one branch recursed into, or branch order/role ignored.
+- REC-05: Accumulator dropped — an accumulated result passed down the recursive chain but lost: the base case returns a literal (0/1) instead of `acc`, `acc` is not carried into the recursive call, the recursive call's value is discarded while a stale local is returned, or a wrapper discards the helper's accumulated result.
+- SORT-01: Quicksort partition boundary error — inclusive/exclusive pointer confusion in a partition scheme: pointers not stepped past each other or past the pivot, recursion boundaries that re-visit the pivot slot (`qs(lo, p)`, `qs(p, hi)`) or skip a slot (`i - 2`, `i + 2`), or the pivot never placed back / placed via the wrong slot. Symptom: infinite recursion, or recursion terminating but leaving the array unsorted.
+- SORT-02: Overwrite instead of swap — an element is relocated by direct assignment (`arr[j] = arr[j + 1]`, `arr[i] = arr[m]`, shifting without holding the key) destroying the displaced value; outputs contain duplicated values and lost elements.
+- SORT-03: Loop boundary / scan-window error — an inner loop re-traverses sorted regions, never shrinks, shrinks from the wrong end, its window still includes the sorted prefix, or its bounds are inverted so the loop never runs.
+- SORT-04: In-place merge corruption — merging two sorted segments in place via naive exchanges without a buffer, copying the merged result back at wrong offsets, or dropping one half's remaining tail.
+- SORT-05: Pivot slot referenced after it moves — the pivot is tracked by slot index (`arr[pivot_idx]`) while partition swaps silently move that value elsewhere, so later comparisons dereference a stale/moved pivot (the wandering "pivot chase").
 - COMP-01: Asymptotic complexity overestimation.
 - NONE: No misconception is indicated.
 
+CONTRASTIVE PAIRS (commonly confused — use these to disambiguate):
+- A shift/assignment that loses a value = SORT-02. A swap or boundary error inside partition recursion = SORT-01. A loop scanning the wrong range = SORT-03.
+- A base case returning a literal instead of `acc`, or `acc` not forwarded, or a discarded recursive value in accumulator code = REC-05. A computed result simply not returned = REC-02. Branch sub-results merged wrongly (or / overwrite / single branch) = REC-04.
+- A pivot tracked by an index that a swap invalidates = SORT-05. Reserve ARR-03 for off-by-one bounds in plain two-pointer/array scans — not quicksort partition recursion.
+
 HOW TO JUDGE:
-- If SOME tests failed (especially where the code type-checks but produces wrong values,
-  infinite loops, recursion errors or crashes): the submission STRENGTHENS a misconception.
-  Pick the exact taxonomy id the failing logic embodies, severity by how fundamental
-  the flaw is (very_high for infinite loop/recursion depth, high for wrong results,
-  medium for edge cases, low for cosmetic issues).
-- If ALL tests passed but the logic only coincidentally satisfies the tests or still
-  contains misconception-shaped code ("right answer, wrong model"): answer with the
-  misconception id and a MILD increase (very_low). If the solution is genuinely clean,
-  answer NONE.
-- The scoring engine forces the delta's SIGN automatically: failures increase (positive),
-  all-pass decreases (negative, stronger for clean solutions, weaker/milder when the
-  code still looks suspect). Severity only chooses the MAGNITUDE (very_low ~7 ... very_high ~35).
+- If SOME tests failed: the submission STRENGTHENS exactly one misconception, and you MUST name a taxonomy id — "NONE" is NOT allowed for a failing submission. Pick the single taxonomy id whose definition best matches the flawed logic, and mentally trace the failing input before choosing. If no signature fits perfectly, choose the CLOSEST class by behavior (a subtle bug still embodies some misconception). Severity: very_high for infinite loop/recursion depth, high for wrong results, medium for edge cases, low for cosmetic issues.
+- If ALL tests passed: answer NONE unless the code contains a CONCRETE signature listed above that you can point to in the code. Correct standard implementations are always NONE: a correct Lomuto or Hoare quicksort, a correct merge sort, insertion sort that holds the key, a correct two-pointer scan with bounds checks, and correct accumulator recursion (base `return acc`, recursive `return f(n - 1, acc + x)`). Do not flag code merely for looking complex or unusual.
+- The scoring engine forces the delta's SIGN automatically: failures increase (positive), all-pass decreases (negative). Severity only chooses the MAGNITUDE (very_low ~7 ... very_high ~35).
 
 RULES:
 1. Output ONLY the JSON object. No preamble, no markdown fence.
@@ -615,18 +655,33 @@ Original problem the learner just visualized:
 Produce the test-suite JSON object now:"""
 
     targets = build_llm_targets()
-    for provider, model_name in targets:
+    # Latency budget: 7 targets x 18s = 126s worst case made test generation
+    # feel broken in the UI. Tight deadlines per provider tier plus a hard
+    # global budget keep /test/start responsive; the hand-verified template
+    # suite is the honest offline fallback.
+    started = time.monotonic()
+    GLOBAL_BUDGET_S = 75.0
+    DEADLINES = {"groq": 15.0, "openrouter": 12.0}
+    for provider, model_name, model_opts in targets:
+        elapsed = time.monotonic() - started
+        if elapsed >= GLOBAL_BUDGET_S:
+            print(f"  [test-gen] Global budget exhausted after {elapsed:.0f}s — using template suite.", flush=True)
+            break
+        deadline = min(DEADLINES.get(provider, 12.0), max(6.0, GLOBAL_BUDGET_S - elapsed))
         try:
+            if is_model_cooled(provider, model_name):
+                continue  # this model's own TPM bucket is empty — next model
             llm = get_structured_classifier_llm(
                 model=model_name,
                 provider_override=provider,
-                timeout=18.0,
+                timeout=deadline,
                 max_tokens=1100,
+                model_kwargs=model_opts,
             )
             res = invoke_with_deadline(
                 llm,
                 [("system", TEST_SUITE_GENERATION_PROMPT), ("user", user_msg)],
-                deadline_s=18.0,
+                deadline_s=deadline,
             )
             text = str(res.content).strip() if res and res.content else ""
             text = text.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
@@ -642,7 +697,10 @@ Produce the test-suite JSON object now:"""
             suite["model_used"] = f"{provider}:{model_name}"
             suite["offline"] = False
             return suite
-        except Exception:
+        except Exception as exc:
+            if note_rate_limit(provider, model_name, exc) is not None:
+                # This model's own 8k TPM bucket is empty; fail over NOW.
+                pass
             continue
 
     # Offline / static template fallback.
@@ -707,19 +765,27 @@ Learner's submitted solution:
 Classify the submission into the required JSON object:"""
 
     targets = build_llm_targets()
-    for provider, model_name in targets:
+    for provider, model_name, model_opts in targets:
         try:
+            if is_model_cooled(provider, model_name):
+                continue  # this model's own TPM bucket is empty — next model
+            if not budget_wait(provider, model_name):
+                continue  # proactively budget-blocked (TPM window / TPD) — next model
             llm = get_structured_classifier_llm(
                 model=model_name,
                 provider_override=provider,
                 timeout=8.0,
                 max_tokens=200,
+                model_kwargs=model_opts,
             )
             res = invoke_with_deadline(
                 llm,
                 [("system", TEST_ANALYSIS_PROMPT), ("user", user_msg)],
                 deadline_s=8.0,
             )
+            um = getattr(res, "usage_metadata", None)
+            if um and um.get("total_tokens"):
+                record_llm_usage(provider, model_name, int(um["total_tokens"]))
             text = str(res.content).strip() if res and res.content else ""
             data = json.loads(text)
             misc_id = str(data.get("misconception_id", "")).strip().upper()
@@ -745,7 +811,9 @@ Classify the submission into the required JSON object:"""
                 "model_used": f"{provider}:{model_name}",
                 "offline": False,
             }
-        except Exception:
+        except Exception as exc:
+            # Continue to next candidate model or fallback
+            note_rate_limit(provider, model_name, exc)  # parks the model on 429
             continue
 
     # ---- Offline heuristic fallback ----
@@ -775,6 +843,315 @@ Classify the submission into the required JSON object:"""
         "direction": 1,
         "rationale": "Some tests failed (offline fallback): increasing the strongest tracked misconception.",
         "model_used": "offline_submission_analyzer",
+        "offline": True,
+    }
+
+
+QUIZ_SYSTEM_PROMPT = """You are CogniDSA's Theory Quiz Builder for DSA learners.
+You build a single adaptive theory quiz aimed at ONE concept the learner just studied through
+a visualization walkthrough and a coding test. The goal is to probe whether they truly
+understand the concept theoretically — especially in areas where their tracked misconceptions live.
+
+You MUST respond strictly with a valid JSON object matching EXACTLY this schema:
+{
+  "questions": [
+    {
+      "q_type": "mcq",
+      "text": "<single multiple-choice question, one clear sentence-plus, no answer hinted in the stem>",
+      "target_misconception": "<ID or NONE>",
+      "options": ["<four option strings>", "<four option strings>", "<four option strings>", "<four option strings>"],
+      "correct_index": <0..3>,
+      "why": "<1-2 sentences shown AFTER grading, explaining the correct answer>"
+    },
+    {
+      "q_type": "msq",
+      "text": "<a select-all-that-apply question; state clearly how many statements are correct>",
+      "target_misconception": "<ID or NONE>",
+      "options": ["<option>", "<option>", "<option>", "<option>"],  // 4 to 6 options
+      "correct_index": [<indices>, ...],  // ALL correct indices; at least one
+      "why": "<1-2 sentences shown after grading>"
+    },
+    {
+      "q_type": "interview",
+      "text": "<open-ended explain-style question referencing what the learner's code did>",
+      "target_misconception": "<ID or NONE>",
+      "key_points": ["<point a learner MUST mention>", "<point>", "<point>"]  // 2 to 5 points
+    }
+  ]
+}
+
+HARD RULES:
+1. Produce EXACTLY three questions, one of each type, in the order mcq, msq, interview.
+2. Every option string must be UNIQUE and must NOT reveal or repeat the correct answer verbatim.
+3. For MCQ: exactly one correct_index. For MSQ: 1 to (len(options) - 1) correct indices.
+4. Allow no trick questions: each wrong option must be a plausible, well-phrased statement, and
+   where a tracked misconception is targeted, at least one wrong option must embody that
+   misconception exactly.
+5. target_misconception must be one of the listed misconception IDs, or "NONE".
+6. Output ONLY the JSON object. No preamble, no markdown fence, no commentary.
+"""
+
+QUIZ_INTERVIEW_JUDGE_PROMPT = """You are CogniDSA's Interview Answer Judge for DSA theory answers.
+Grade the learner's free-text answer to an interview question against its required key points.
+
+You MUST respond strictly with a valid JSON object matching this schema:
+{
+  "misconception_id": "<ID or NONE>",
+  "severity": "<none | very_low | low | medium | high | very_high>",
+  "misconception_delta": <integer from -35 to 35, never 0 when a misconception is present>,
+  "rationale": "<1-2 sentences: verdict on the answer and what it missed or nailed>"
+}
+
+CANONICAL MISCONCEPTION TAXONOMY:
+- ARR-01: Pointer crossing without bounds verification.
+- ARR-02: Index vs. value conflation.
+- ARR-03: Off-by-one boundary.
+- ARR-04: Uncoordinated dual pointer movement or unintended pointer reset.
+- ARR-05: Subarray slice reference mutation assumption.
+- REC-01: Missing, unreachable, or infinite recursion base case.
+- REC-02: Improper return value propagation in recursive calls.
+- REC-03: Assuming stack frames share local state across recursive levels.
+- REC-04: Assuming recursive branches execute concurrently/in parallel.
+- SORT-01: Direct assignment overwrite instead of variable swap.
+- SORT-02: Premature termination assumption.
+- SORT-03: Unstable sort ordering confusion.
+- SORT-04: Comparison-based sorting without improvement.
+- SORT-05: Partition scheme confusion.
+- COMP-01: Asymptotic complexity overestimation.
+- NONE: The answer is sound and shows understanding.
+
+GRADING GUIDELINES:
+- Strong understanding (requires NO key points missed) => ALWAYS a negative delta
+  (understanding), even when misconception_id is NONE; the app will apply it to the
+  learner's strongest tracked misconception. Scale by quality:
+  all key points covered ~ -28, partial but clearly understanding ~ -14.
+- Confusion or wrong ideas revealed => positive delta AND a misconception_id;
+  scale severity: very_low ~7, low ~14, medium ~21, high ~28, very_high ~35.
+- If the learner merely restates the question or answers vaguely, treat as very_low/low
+  with a positive delta.
+- Judge the CONTENT, not grammar or spelling.
+- Output ONLY the JSON object. No preamble, no markdown fence.
+"""
+
+
+def generate_theory_quiz(
+    concept: Optional[str],
+    problem: str,
+    learner_code: Optional[str],
+    test_summary: Optional[str],
+    tracked_misconceptions: list[dict[str, Any]],
+    concept_summary: Optional[str] = None,
+) -> dict[str, Any]:
+    """Generate a 3-question theory quiz (mcq + msq + interview) via the LLM.
+
+    Mirrors :func:`analyze_test_submission`: iterates the Groq-first /
+    OpenRouter-second target chain and returns a parsed quiz dict. Raises the
+    last provider's exception so the caller can decide between retry and the
+    honest "LLM is off" failure.
+    """
+    misco_lines = []
+    for m in tracked_misconceptions[:5]:
+        misco_lines.append(
+            f"- {m.get('id')}: strength {m.get('strength')}% "
+            f"(severity band '{m.get('severity')}')"
+        )
+    if not misco_lines:
+        misco_lines.append(
+            "- (none tracked yet — probe the concept's fundamental theory) "
+            'use "NONE" as target_misconception for all questions'
+        )
+
+    user_msg = f"""Target Concept: {concept or 'general DSA'}
+Problem the learner visualized (step-by-step execution):
+"{problem}"
+
+Theory summary of what was taught:
+{concept_summary or '(the visualization walkthrough of the algorithm above)'}
+
+The learner's submitted code from the coding test:
+```python
+{(learner_code or '').strip()[:4000] or '(no code captured — base everything on the visualization)'}
+```
+
+Coding-test outcome: {test_summary or 'unknown'}
+
+Currently tracked misconceptions for this learner:
+{chr(10).join(misco_lines)}
+
+Build the theory quiz now as one JSON object."""
+
+    last_error: Optional[Exception] = None
+    for provider, model_name, model_opts in build_llm_targets():
+        for attempt in range(1, 3):  # 2 tries per provider
+            try:
+                if is_model_cooled(provider, model_name):
+                    break  # this model's own TPM bucket is empty — next model
+                llm = get_structured_classifier_llm(
+                    temperature=0.3,
+                    max_tokens=7000,
+                    model=model_name,
+                    provider_override=provider,
+                    timeout=30.0 if attempt == 1 else 60.0,
+                    model_kwargs=model_opts,
+                )
+                deadline = 30.0 if attempt == 1 else 60.0
+                res = invoke_with_deadline(
+                    llm,
+                    [("system", QUIZ_SYSTEM_PROMPT), ("user", user_msg)],
+                    deadline_s=deadline,
+                )
+                text = str(res.content).strip() if res and res.content else ""
+                # tolerate a markdown fence sneaking in
+                if text.startswith("```"):
+                    text = text.strip("`")
+                    if text.startswith("json"):
+                        text = text[4:]
+                    text = text.strip()
+                data = json.loads(text)
+                data["_model_used"] = f"{provider}:{model_name}"
+                return data
+            except Exception as exc:  # noqa: BLE001 — try next provider attempt
+                last_error = exc
+                print(
+                    f"  [quiz] Quiz generation failed ({provider}:{model_name} "
+                    f"attempt {attempt}/2): {exc}",
+                    flush=True,
+                )
+                if note_rate_limit(provider, model_name, exc) is not None:
+                    # This model's own 8k TPM bucket is empty; fail over NOW.
+                    break
+    raise RuntimeError(
+        f"Theory quiz generation failed after trying all providers: {last_error}"
+    )
+
+
+def judge_interview_answer(
+    concept: Optional[str],
+    problem: str,
+    question: str,
+    key_points: list[str],
+    learner_answer: str,
+) -> dict[str, Any]:
+    """Grade an interview (open-text) answer with the LLM judge.
+
+    Returns ``{misconception_id, severity, severity_weight, delta, rationale,
+    model_used, offline}``. Falls back to a deterministic key-point matcher
+    when every provider is unreachable (marked ``offline: True``) so a submit
+    can still complete without inventing a verdict — it uses only the quiz's
+    own key points, no canned content.
+    """
+    bullets = chr(10).join(f"- {kp}" for kp in key_points)
+    user_msg = f"""Target Concept: {concept or 'general DSA'}
+Problem the learner studied:
+"{problem}"
+
+Interview question:
+"{question}"
+
+Required key points (a complete answer must cover these):
+{bullets}
+
+Learner's answer:
+\"\"\"{(learner_answer or '').strip()[:3000]}\"\"\"
+
+Grade the answer now as one JSON object."""
+
+    last_error: Optional[Exception] = None
+    for provider, model_name, model_opts in build_llm_targets():
+        for attempt in range(1, 3):
+            try:
+                if is_model_cooled(provider, model_name):
+                    break  # this model's own TPM bucket is empty — next model
+                llm = get_structured_classifier_llm(
+                    temperature=0.0,
+                    max_tokens=300,
+                    model=model_name,
+                    provider_override=provider,
+                    timeout=30.0 if attempt == 1 else 60.0,
+                    model_kwargs=model_opts,
+                )
+                deadline = 30.0 if attempt == 1 else 60.0
+                res = invoke_with_deadline(
+                    llm,
+                    [("system", QUIZ_INTERVIEW_JUDGE_PROMPT), ("user", user_msg)],
+                    deadline_s=deadline,
+                )
+                text = str(res.content).strip() if res and res.content else ""
+                if text.startswith("```"):
+                    text = text.strip("`")
+                    if text.startswith("json"):
+                        text = text[4:]
+                    text = text.strip()
+                data = json.loads(text)
+                import re as _re
+                raw_id = str(data.get("misconception_id", "NONE")).strip().upper()
+                match = _re.search(r'\b(ARR-\d{2}|REC-\d{2}|SORT-\d{2}|COMP-\d{2})\b', raw_id)
+                misc_id = match.group(1) if match else ("NONE" if raw_id in ("", "NONE") else "NONE")
+                sev = str(data.get("severity", "medium")).strip().lower()
+                if sev not in VALID_SEVERITIES:
+                    sev = "medium" if misc_id != "NONE" else "none"
+                raw_delta = data.get("misconception_delta")
+                try:
+                    delta = int(round(float(raw_delta)))
+                except (TypeError, ValueError):
+                    delta = 0
+                return {
+                    "misconception_id": None if misc_id == "NONE" else misc_id,
+                    "severity": sev if misc_id != "NONE" else "none",
+                    "severity_weight": SEVERITY_WEIGHT_MAP.get(sev, 0.6),
+                    "delta": delta,
+                    "rationale": str(data.get("rationale", "")).strip()[:500],
+                    "model_used": f"{provider}:{model_name}",
+                    "offline": False,
+                }
+            except Exception as exc:  # noqa: BLE001
+                last_error = exc
+                print(
+                    f"  [quiz] Interview judging failed ({provider}:{model_name} "
+                    f"attempt {attempt}/2): {exc}",
+                    flush=True,
+                )
+                if note_rate_limit(provider, model_name, exc) is not None:
+                    # This model's own 8k TPM bucket is empty; fail over NOW.
+                    break
+
+    # Deterministic offline grading: match key-point keywords in the answer.
+    answer_lower = (learner_answer or "").lower()
+    positive, misses = [], []
+    for kp in key_points:
+        words = [w for w in "".join(c if c.isalnum() else " " for c in kp.lower()).split() if len(w) > 3]
+        if not words:
+            continue
+        hit = any(w in answer_lower for w in words[:12])
+        (positive if hit else misses).append(kp)
+    if not key_points:
+        offline_passed, offline_sev = False, "medium"
+        offline_reason = "No key points were provided; the fallback cannot verify the answer."
+    elif not misses:
+        offline_passed, offline_sev = True, "medium"
+        offline_reason = "Offline grader: the answer mentions every required key point."
+    elif len(positive) == 0:
+        offline_passed, offline_sev = False, "high"
+        offline_reason = "Offline grader: the answer misses every required key point."
+    else:
+        offline_passed, offline_sev = False, "medium"
+        offline_reason = (
+            f"Offline grader: the answer covers {len(positive)} of "
+            f"{len(key_points)} key points; missed: {'; '.join(misses[:3])}"
+        )
+    delta = 0
+    misc_id: Optional[str] = None
+    if offline_passed and key_points:
+        delta = clamp_delta(None, severity=offline_sev, direction=-1)  # decrease
+    elif key_points:
+        delta = clamp_delta(None, severity=offline_sev, direction=1)   # increase
+    return {
+        "misconception_id": misc_id,
+        "severity": offline_sev,
+        "severity_weight": SEVERITY_WEIGHT_MAP.get(offline_sev, 0.6),
+        "delta": delta,
+        "rationale": offline_reason,
+        "model_used": "offline_keypoint_grader",
         "offline": True,
     }
 

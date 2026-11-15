@@ -1,0 +1,322 @@
+{
+  "metric": "Grading Accuracy",
+  "n_cases": 36,
+  "correct": 31,
+  "result": "31/36",
+  "rate": 0.8611,
+  "rows": [
+    {
+      "id": "GR-01",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "correct pick"
+    },
+    {
+      "id": "GR-02",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "wrong pick -> must fail"
+    },
+    {
+      "id": "GR-03",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "correct pick"
+    },
+    {
+      "id": "GR-04",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "wrong pick -> must fail"
+    },
+    {
+      "id": "GR-05",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "correct pick"
+    },
+    {
+      "id": "GR-06",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "wrong pick -> must fail"
+    },
+    {
+      "id": "GR-07",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "correct pick"
+    },
+    {
+      "id": "GR-08",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "wrong pick -> must fail"
+    },
+    {
+      "id": "GR-09",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "correct pick on slice semantics"
+    },
+    {
+      "id": "GR-10",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "wrong pick -> must fail"
+    },
+    {
+      "id": "GR-11",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "correct pick"
+    },
+    {
+      "id": "GR-12",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "wrong pick -> must fail"
+    },
+    {
+      "id": "GR-13",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "both valid -> pass"
+    },
+    {
+      "id": "GR-14",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "missing one valid option -> fail"
+    },
+    {
+      "id": "GR-15",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "all true -> pass"
+    },
+    {
+      "id": "GR-16",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "missing one true option -> fail"
+    },
+    {
+      "id": "GR-17",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "all true -> pass"
+    },
+    {
+      "id": "GR-18",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "including the false option -> fail"
+    },
+    {
+      "id": "GR-19",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "both in-place ops -> pass"
+    },
+    {
+      "id": "GR-20",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "including the copy-mutating op -> fail"
+    },
+    {
+      "id": "GR-21",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "all true -> pass"
+    },
+    {
+      "id": "GR-22",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "including the false option -> fail"
+    },
+    {
+      "id": "GR-23",
+      "kind": "objective",
+      "expected_passed": true,
+      "got_passed": true,
+      "agreed": true,
+      "error": "",
+      "note": "all true -> pass"
+    },
+    {
+      "id": "GR-24",
+      "kind": "objective",
+      "expected_passed": false,
+      "got_passed": false,
+      "agreed": true,
+      "error": "",
+      "note": "missing one true option -> fail"
+    },
+    {
+      "id": "GI-01",
+      "kind": "interview",
+      "expected": "NONE",
+      "got": "NONE",
+      "agreed": true,
+      "note": "correct mental model -> NONE"
+    },
+    {
+      "id": "GI-02",
+      "kind": "interview",
+      "expected": "NONE",
+      "got": "NONE",
+      "agreed": true,
+      "note": "understands the bug -> NONE"
+    },
+    {
+      "id": "GI-03",
+      "kind": "interview",
+      "expected": "REC-01",
+      "got": "REC-02",
+      "agreed": false,
+      "note": "magic termination belief -> REC-01"
+    },
+    {
+      "id": "GI-04",
+      "kind": "interview",
+      "expected": "REC-04",
+      "got": "REC-02",
+      "agreed": false,
+      "note": "single-stream/shared-variable branch belief -> REC-04"
+    },
+    {
+      "id": "GI-05",
+      "kind": "interview",
+      "expected": "NONE",
+      "got": "NONE",
+      "agreed": true,
+      "note": "correct -> NONE"
+    },
+    {
+      "id": "GI-06",
+      "kind": "interview",
+      "expected": "SORT-03",
+      "got": "SORT-01",
+      "agreed": false,
+      "note": "selection-scan boundary confusion -> SORT-03"
+    },
+    {
+      "id": "GI-07",
+      "kind": "interview",
+      "expected": "NONE",
+      "got": "NONE",
+      "agreed": true,
+      "note": "diagnoses the real bug -> NONE"
+    },
+    {
+      "id": "GI-08",
+      "kind": "interview",
+      "expected": "SORT-02",
+      "got": "SORT-01",
+      "agreed": false,
+      "note": "overwrite-instead-of-swap belief -> SORT-02"
+    },
+    {
+      "id": "GI-09",
+      "kind": "interview",
+      "expected": "NONE",
+      "got": "NONE",
+      "agreed": true,
+      "note": "correct -> NONE"
+    },
+    {
+      "id": "GI-10",
+      "kind": "interview",
+      "expected": "ARR-05",
+      "got": "ARR-05",
+      "agreed": true,
+      "note": "slice-aliasing belief -> ARR-05"
+    },
+    {
+      "id": "GI-11",
+      "kind": "interview",
+      "expected": "NONE",
+      "got": "NONE",
+      "agreed": true,
+      "note": "diagnoses the bug -> NONE"
+    },
+    {
+      "id": "GI-12",
+      "kind": "interview",
+      "expected": "ARR-03",
+      "got": "ARR-01",
+      "agreed": false,
+      "note": "off-by-one exclusive-length belief -> ARR-03"
+    }
+  ],
+  "setup": "Objective: quiz_engine.grade_objective (the exact grader /quiz/submit uses for MCQ/MSQ). Interview: tutor.judge_interview_answer (the production LLM judge). Expected decisions frozen before any run."
+}

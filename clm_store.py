@@ -25,6 +25,35 @@ VALID_CONCEPTS = {
 VALID_SEVERITIES = {"low", "moderate", "high"}
 
 
+# Legacy/alternate spellings that should not crash the pipeline: they are
+# folded onto the canonical concept the UI's dropdown uses. The slash form
+# stays valid because older DB rows were stored under it.
+_CONCEPT_ALIASES = {
+    "arrays": "arrays_two_pointer",
+    "array": "arrays_two_pointer",
+    "two-pointer": "arrays_two_pointer",
+    "two pointer": "arrays_two_pointer",
+}
+
+
+def normalize_concept(concept: str) -> str:
+    """Map legacy/alias concept spellings onto a valid concept key.
+
+    Unknown concepts are returned unchanged (the caller validates), so this
+    never invents a concept the rest of the system does not know.
+    """
+    if not isinstance(concept, str):
+        return concept
+    key = concept.strip().lower()
+    if key in _CONCEPT_ALIASES:
+        return _CONCEPT_ALIASES[key]
+    # Exact case-insensitive match onto a known concept ("Recursion" -> "recursion")
+    for valid in VALID_CONCEPTS:
+        if valid.lower() == key:
+            return valid
+    return concept.strip()
+
+
 def get_taxonomy_misconceptions(taxonomy_path: Path | str = "taxonomy.md") -> set[str]:
     """Parse taxonomy.md to extract valid misconception IDs, with static fallback."""
     fallback_ids = {
@@ -107,6 +136,7 @@ def _validate_inputs(
     if not isinstance(learner_id, str) or not learner_id.strip():
         raise ValueError("learner_id must be a non-empty string.")
 
+    concept = normalize_concept(concept)
     if concept not in VALID_CONCEPTS:
         raise ValueError(f"Invalid concept '{concept}'. Allowed: {sorted(list(VALID_CONCEPTS))}")
 
@@ -157,7 +187,13 @@ def upsert_learner_concept(
     ``misconception_scores`` maps each active misconception to its strength
     percentage (1-100). When omitted, any existing scores are preserved; new
     rows start with an empty mapping.
+
+    Legacy/alias concept spellings (e.g. "arrays") are normalized to the
+    canonical key BEFORE validation and the write, so a stray alias from a
+    viz/evidence payload cannot crash the pipeline with a 500 — and the
+    stored row always uses one canonical concept key.
     """
+    concept = normalize_concept(concept)
     _validate_inputs(
         learner_id,
         concept,

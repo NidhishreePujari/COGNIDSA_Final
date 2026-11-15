@@ -1,0 +1,258 @@
+{
+  "metric": "P95 Latency (/session, real pipeline)",
+  "n_runs": 30,
+  "all": {
+    "p50": 17.03,
+    "p90": 40.62,
+    "p95": 122.42,
+    "max": 180.01,
+    "mean": 26.74
+  },
+  "warm_only": {
+    "p50": 17.86,
+    "p90": 40.62,
+    "p95": 122.42,
+    "max": 180.01,
+    "mean": 27.41,
+    "n": 29
+  },
+  "cold": {
+    "run_1": 7.32
+  },
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.13.13",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "llm_providers": {
+      "groq_configured": true,
+      "openrouter_configured": true
+    },
+    "groq_model_chain": [
+      "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b",
+      "qwen/qwen3.8-27b"
+    ],
+    "openrouter_model_chain": [
+      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "google/gemma-4-31b-it:free",
+      "google/gemma-4-26b-a4b-it:free",
+      "cohere/north-mini-code:free",
+      "liquid/lfm-2.5-2.6b:free"
+    ]
+  },
+  "runs": [
+    {
+      "run": 1,
+      "kind": "cold",
+      "concept": "recursion",
+      "ok": true,
+      "latency_s": 7.32
+    },
+    {
+      "run": 2,
+      "kind": "warm",
+      "concept": "sorting",
+      "ok": true,
+      "latency_s": 3.33
+    },
+    {
+      "run": 3,
+      "kind": "warm",
+      "concept": "arrays_two_pointer",
+      "ok": true,
+      "latency_s": 15.69
+    },
+    {
+      "run": 4,
+      "kind": "warm",
+      "concept": "recursion",
+      "ok": true,
+      "latency_s": 13.18
+    },
+    {
+      "run": 5,
+      "kind": "warm",
+      "concept": "sorting",
+      "ok": true,
+      "latency_s": 23.58
+    },
+    {
+      "run": 6,
+      "kind": "warm",
+      "concept": "arrays_two_pointer",
+      "ok": true,
+      "latency_s": 9.69
+    },
+    {
+      "run": 7,
+      "kind": "warm",
+      "concept": "recursion",
+      "ok": true,
+      "latency_s": 17.86
+    },
+    {
+      "run": 8,
+      "kind": "warm",
+      "concept": "sorting",
+      "ok": false,
+      "latency_s": 180.01
+    },
+    {
+      "run": 9,
+      "kind": "warm",
+      "concept": "arrays_two_pointer",
+      "ok": true,
+      "latency_s": 5.4
+    },
+    {
+      "run": 10,
+      "kind": "warm",
+      "concept": "recursion",
+      "ok": true,
+      "latency_s": 4.73
+    },
+    {
+      "run": 11,
+      "kind": "warm",
+      "concept": "sorting",
+      "ok": true,
+      "latency_s": 3.88
+    },
+    {
+      "run": 12,
+      "kind": "warm",
+      "concept": "arrays_two_pointer",
+      "ok": true,
+      "latency_s": 22.29
+    },
+    {
+      "run": 13,
+      "kind": "warm",
+      "concept": "recursion",
+      "ok": true,
+      "latency_s": 21.79
+    },
+    {
+      "run": 14,
+      "kind": "warm",
+      "concept": "sorting",
+      "ok": true,
+      "latency_s": 69.75
+    },
+    {
+      "run": 15,
+      "kind": "warm",
+      "concept": "arrays_two_pointer",
+      "ok": true,
+      "latency_s": 25.86
+    },
+    {
+      "run": 16,
+      "kind": "warm",
+      "concept": "recursion",
+      "ok": true,
+      "latency_s": 2.44
+    },
+    {
+      "run": 17,
+      "kind": "warm",
+      "concept": "sorting",
+      "ok": true,
+      "latency_s": 122.42
+    },
+    {
+      "run": 18,
+      "kind": "warm",
+      "concept": "arrays_two_pointer",
+      "ok": true,
+      "latency_s": 3.06
+    },
+    {
+      "run": 19,
+      "kind": "warm",
+      "concept": "recursion",
+      "ok": true,
+      "latency_s": 2.05
+    },
+    {
+      "run": 20,
+      "kind": "warm",
+      "concept": "sorting",
+      "ok": true,
+      "latency_s": 33.33
+    },
+    {
+      "run": 21,
+      "kind": "warm",
+      "concept": "arrays_two_pointer",
+      "ok": true,
+      "latency_s": 18.4
+    },
+    {
+      "run": 22,
+      "kind": "warm",
+      "concept": "recursion",
+      "ok": true,
+      "latency_s": 21.07
+    },
+    {
+      "run": 23,
+      "kind": "warm",
+      "concept": "sorting",
+      "ok": true,
+      "latency_s": 33.96
+    },
+    {
+      "run": 24,
+      "kind": "warm",
+      "concept": "arrays_two_pointer",
+      "ok": true,
+      "latency_s": 15.54
+    },
+    {
+      "run": 25,
+      "kind": "warm",
+      "concept": "recursion",
+      "ok": true,
+      "latency_s": 14.81
+    },
+    {
+      "run": 26,
+      "kind": "warm",
+      "concept": "sorting",
+      "ok": true,
+      "latency_s": 40.62
+    },
+    {
+      "run": 27,
+      "kind": "warm",
+      "concept": "arrays_two_pointer",
+      "ok": true,
+      "latency_s": 26.37
+    },
+    {
+      "run": 28,
+      "kind": "warm",
+      "concept": "recursion",
+      "ok": true,
+      "latency_s": 1.85
+    },
+    {
+      "run": 29,
+      "kind": "warm",
+      "concept": "sorting",
+      "ok": true,
+      "latency_s": 17.03
+    },
+    {
+      "run": 30,
+      "kind": "warm",
+      "concept": "arrays_two_pointer",
+      "ok": true,
+      "latency_s": 24.93
+    }
+  ],
+  "setup": "Real /session pipeline over HTTP against the harness server on port 8766. Run 1 = cold (first request after server start); runs 2-30 = warm. Latency measured client-side around the full request (guardrail + LLM codegen + trace + explain + render)."
+}

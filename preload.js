@@ -34,5 +34,14 @@ contextBridge.exposeInMainWorld('cogniDSA', {
   },
   evaluateTestSubmission: (payload) => {
     return ipcRenderer.invoke('evaluate-test', payload);
+  },
+  generateQuiz: (payload) => {
+    return ipcRenderer.invoke('generate-quiz', payload);
+  },
+  submitQuiz: (payload) => {
+    return ipcRenderer.invoke('submit-quiz', payload);
+  },
+  getQuizState: (learnerId, concept, suiteId) => {
+    return ipcRenderer.invoke('quiz-state', { learnerId, concept, suiteId });
   }
 });

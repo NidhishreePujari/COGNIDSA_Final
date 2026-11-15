@@ -1,0 +1,2355 @@
+{
+  "description": "Frozen ground truth for Metric 1. Labels fixed before runs; runner summaries recorded from the real test_engine runner.",
+  "cases": [
+    {
+      "id": "REC-01-a",
+      "concept": "recursion",
+      "expected_misconception": "REC-01",
+      "problem": "Compute base raised to a non-negative integer exponent using recursion. Implement power(base, exp) where exp >= 0. Example: power(2, 10) -> 1024, power(5, 0) -> 1.",
+      "entry_function": "power",
+      "code": "def power(base, exp):\n    return base * power(base, exp - 1)\n",
+      "signature": "No base case at all \u2014 recursion never terminates (RecursionError).",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          }
+        ],
+        "error_summary": "RecursionError: recursion depth too high (possible missing base case).; RecursionError: recursion depth too high (possible missing base case)."
+      }
+    },
+    {
+      "id": "REC-01-b",
+      "concept": "recursion",
+      "expected_misconception": "REC-01",
+      "problem": "Compute base raised to a non-negative integer exponent using recursion. Implement power(base, exp) where exp >= 0. Example: power(2, 10) -> 1024, power(5, 0) -> 1.",
+      "entry_function": "power",
+      "code": "def power(base, exp):\n    result = base * power(base, exp - 1)\n    if exp == 0:\n        return 1\n    return result\n",
+      "signature": "Base-case return placed AFTER the recursive call block \u2014 unreachable ordering.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          }
+        ],
+        "error_summary": "RecursionError: recursion depth too high (possible missing base case).; RecursionError: recursion depth too high (possible missing base case)."
+      }
+    },
+    {
+      "id": "REC-01-c",
+      "concept": "recursion",
+      "expected_misconception": "REC-01",
+      "problem": "Compute base raised to a non-negative integer exponent using recursion. Implement power(base, exp) where exp >= 0. Example: power(2, 10) -> 1024, power(5, 0) -> 1.",
+      "entry_function": "power",
+      "code": "def power(base, exp):\n    if exp == 1:\n        return base\n    return base * power(base, exp - 1)\n",
+      "signature": "Assumes termination at the logical boundary exp=0 without checking it (base only at exp==1).",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          }
+        ],
+        "error_summary": "RecursionError: recursion depth too high (possible missing base case)."
+      }
+    },
+    {
+      "id": "REC-02-a",
+      "concept": "recursion",
+      "expected_misconception": "REC-02",
+      "problem": "Compute base raised to a non-negative integer exponent using recursion. Implement power(base, exp) where exp >= 0. Example: power(2, 10) -> 1024, power(5, 0) -> 1.",
+      "entry_function": "power",
+      "code": "def power(base, exp):\n    if exp == 0:\n        return 1\n    result = base * power(base, exp - 1)\n",
+      "signature": "Recursive result computed but never returned \u2014 passive return.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "TypeError: unsupported operand type(s) for *: 'int' and 'NoneType'\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 4, in power\nTypeError: unsupported operand type(s) for *: 'int' and 'NoneType'\n"
+          }
+        ],
+        "error_summary": "TypeError: unsupported operand type(s) for *: 'int' and 'NoneType'\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 4, in power\nTypeError: unsupported operand type(s) for *: 'int' and 'NoneType'\n"
+      }
+    },
+    {
+      "id": "REC-02-b",
+      "concept": "recursion",
+      "expected_misconception": "REC-02",
+      "problem": "Compute base raised to a non-negative integer exponent using recursion. Implement power(base, exp) where exp >= 0. Example: power(2, 10) -> 1024, power(5, 0) -> 1.",
+      "entry_function": "power",
+      "code": "def power_helper(base, exp):\n    if exp == 0:\n        return 1\n    return base * power_helper(base, exp - 1)\ndef power(base, exp):\n    power_helper(base, exp)\n",
+      "signature": "Calls a recursive helper without returning its evaluation result.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "REC-02-c",
+      "concept": "recursion",
+      "expected_misconception": "REC-02",
+      "problem": "Compute the factorial of n recursively. Implement factorial(n) where n >= 0. Example: factorial(4) -> 24, factorial(0) -> 1.",
+      "entry_function": "factorial",
+      "code": "def factorial(n):\n    if n <= 1:\n        return 1\n    n * factorial(n - 1)\n",
+      "signature": "Recursive multiplication not returned \u2014 frames return None.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "TypeError: unsupported operand type(s) for *: 'int' and 'NoneType'\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 4, in factorial\nTypeError: unsupported operand type(s) for *: 'int' and 'NoneType'\n"
+          }
+        ],
+        "error_summary": "TypeError: unsupported operand type(s) for *: 'int' and 'NoneType'\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 4, in factorial\nTypeError: unsupported operand type(s) for *: 'int' and 'NoneType'\n"
+      }
+    },
+    {
+      "id": "REC-03-a",
+      "concept": "recursion",
+      "expected_misconception": "REC-03",
+      "problem": "subset_with_sum(nums, target) returns the list of numbers (in the order chosen) that sum to target, or None if no subset does. Example: subset_with_sum([1, 2, 3], 5) -> [2, 3].",
+      "entry_function": "subset_with_sum",
+      "code": "def subset_with_sum(nums, target, chosen=None, idx=0):\n    if chosen is None:\n        chosen = []\n    if target == 0:\n        return list(chosen)\n    if idx >= len(nums):\n        return None\n    chosen.append(nums[idx])\n    taken = subset_with_sum(nums, target - nums[idx], chosen, idx + 1)\n    not_taken = subset_with_sum(nums, target, chosen, idx + 1)\n    return taken if taken is not None else not_taken\n",
+      "signature": "Mutates the shared chosen list before the recursive call without a pop after it \u2014 no backtracking, so polluted state breaks later branches.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              3,
+              3,
+              2,
+              3
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "REC-03-b",
+      "concept": "recursion",
+      "expected_misconception": "REC-03",
+      "problem": "permutations(nums) returns all permutations of nums as lists, choosing the first remaining element first. Example: permutations([1, 2]) -> [[1, 2], [2, 1]].",
+      "entry_function": "permutations",
+      "code": "def permutations(nums):\n    results = []\n    def walk(path, remaining):\n        if not remaining:\n            results.append(list(path))\n            return\n        for i, v in enumerate(remaining):\n            path.append(v)\n            walk(path, remaining[:i] + remaining[i + 1:])\n    walk([], list(nums))\n    return results\n",
+      "signature": "Appends to the shared path across frames without pop() after the recursive step.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                2,
+                2,
+                1
+              ]
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "REC-03-c",
+      "concept": "recursion",
+      "expected_misconception": "REC-03",
+      "problem": "combinations(nums, k) returns all k-length combinations of nums preserving element order. Example: combinations([1, 2, 3], 2) -> [[1, 2], [1, 3], [2, 3]].",
+      "entry_function": "combinations",
+      "code": "def combinations(nums, k):\n    results = []\n    def walk(start, path):\n        if len(path) == k:\n            results.append(list(path))\n            return\n        for i in range(start, len(nums)):\n            path.append(nums[i])\n            walk(i + 1, path)\n    walk(0, [])\n    return results\n",
+      "signature": "Shared path mutated across frames; missing backtracking pop after recursion.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              [
+                1,
+                2
+              ]
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "REC-04-a",
+      "concept": "recursion",
+      "expected_misconception": "REC-04",
+      "problem": "count_leaves(tree) counts the leaves of a binary tree given as nested tuples (value, left, right); a leaf is any non-tuple value. Example: count_leaves((1, 2, (3, 4, 5))) -> 3.",
+      "entry_function": "count_leaves",
+      "code": "def count_leaves(tree):\n    if not isinstance(tree, tuple):\n        return 1\n    _, left, right = tree\n    return count_leaves(left) or count_leaves(right)\n",
+      "signature": "Merges the two branch results with `or` \u2014 treats branch outputs as one stream instead of combining them.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": 1,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "REC-04-b",
+      "concept": "recursion",
+      "expected_misconception": "REC-04",
+      "problem": "tree_sum(tree) returns the sum of all values in a binary tree given as nested tuples (value, left, right); a leaf is any non-tuple value. Example: tree_sum((1, 2, (3, 4, 5))) -> 15.",
+      "entry_function": "tree_sum",
+      "code": "def tree_sum(tree):\n    if not isinstance(tree, tuple):\n        return tree\n    _, left, right = tree\n    total = tree_sum(left)\n    total = tree_sum(right)\n    return total\n",
+      "signature": "Assumes both branch sub-results flow into the same total 'simultaneously' \u2014 the second assignment overwrites the first.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": 5,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "REC-04-c",
+      "concept": "recursion",
+      "expected_misconception": "REC-04",
+      "problem": "inorder(tree) returns the in-order traversal of a binary tree given as nested tuples (value, left, right); a leaf is any non-tuple value. Example: inorder((1, 2, (3, 4, 5))) -> [2, 1, 4, 3, 5].",
+      "entry_function": "inorder",
+      "code": "def inorder(tree, out=None):\n    if out is None:\n        out = []\n    if not isinstance(tree, tuple):\n        out.append(tree)\n        return out\n    _, left, right = tree\n    inorder(right, out)\n    out.append(tree[0])\n    inorder(left, out)\n    return out\n",
+      "signature": "Visits the right branch before the left \u2014 treats branch order as irrelevant to the accumulated output.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              5,
+              3,
+              4,
+              1,
+              2
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "REC-05-a",
+      "concept": "recursion",
+      "expected_misconception": "REC-05",
+      "problem": "Compute base raised to a non-negative integer exponent using recursion. Implement power(base, exp) where exp >= 0. Example: power(2, 10) -> 1024, power(5, 0) -> 1.",
+      "entry_function": "power",
+      "code": "def power(base, exp, acc=1):\n    if exp == 0:\n        return 1\n    return power(base, exp - 1, acc * base)\n",
+      "signature": "Base case forgets to return the accumulated value (returns 1 instead of acc).",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": 1,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "REC-05-b",
+      "concept": "recursion",
+      "expected_misconception": "REC-05",
+      "problem": "total(n) returns the sum 1 + 2 + ... + n using recursion with an accumulator. Implement total(n). Example: total(4) -> 10, total(0) -> 0.",
+      "entry_function": "total",
+      "code": "def total(n, acc=0):\n    if n == 0:\n        return 0\n    return total(n - 1, acc + n)\n",
+      "signature": "Accumulated sum dropped at the base case \u2014 returns 0 instead of acc.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": 0,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "REC-05-c",
+      "concept": "recursion",
+      "expected_misconception": "REC-05",
+      "problem": "Compute base raised to a non-negative integer exponent using recursion. Implement power(base, exp) where exp >= 0. Example: power(2, 10) -> 1024, power(5, 0) -> 1.",
+      "entry_function": "power",
+      "code": "def power(base, exp, acc=1):\n    if exp == 0:\n        return acc\n    power(base, exp - 1, acc * base)\n",
+      "signature": "Recursive branch never returns the accumulated chain \u2014 top call evaluates to None.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "NONE-a",
+      "concept": "recursion",
+      "expected_misconception": "NONE",
+      "problem": "Compute base raised to a non-negative integer exponent using recursion. Implement power(base, exp) where exp >= 0. Example: power(2, 10) -> 1024, power(5, 0) -> 1.",
+      "entry_function": "power",
+      "code": "def power(base, exp):\n    if exp == 0:\n        return 1\n    return base * power(base, exp - 1)\n",
+      "signature": "Correct reference implementation.",
+      "runner_summary": {
+        "all_passed": true,
+        "passed_count": 2,
+        "failed_count": 0,
+        "failed_results": [],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "NONE-b",
+      "concept": "sorting",
+      "expected_misconception": "NONE",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    nums = list(nums)\n    n = len(nums)\n    for i in range(n - 1):\n        swapped = False\n        for j in range(n - 1 - i):\n            if nums[j] > nums[j + 1]:\n                nums[j], nums[j + 1] = nums[j + 1], nums[j]\n                swapped = True\n        if not swapped:\n            break\n    return nums\n",
+      "signature": "Correct reference implementation.",
+      "runner_summary": {
+        "all_passed": true,
+        "passed_count": 2,
+        "failed_count": 0,
+        "failed_results": [],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "NONE-c",
+      "concept": "arrays",
+      "expected_misconception": "NONE",
+      "problem": "Check whether a string is a palindrome using two pointers moving from both ends. Implement is_palindrome(s). Example: 'level' -> True, 'test' -> False.",
+      "entry_function": "is_palindrome",
+      "code": "def is_palindrome(s):\n    i, j = 0, len(s) - 1\n    while i < j:\n        if s[i] != s[j]:\n            return False\n        i += 1\n        j -= 1\n    return True\n",
+      "signature": "Correct reference implementation.",
+      "runner_summary": {
+        "all_passed": true,
+        "passed_count": 2,
+        "failed_count": 0,
+        "failed_results": [],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-01-a",
+      "concept": "sorting",
+      "expected_misconception": "SORT-01",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    def qs(lo, hi):\n        if lo >= hi:\n            return\n        pivot = arr[(lo + hi) // 2]\n        i, j = lo, hi\n        while i <= j:\n            while arr[i] < pivot:\n                i += 1\n            while arr[j] > pivot:\n                j -= 1\n            if i <= j:\n                arr[i], arr[j] = arr[j], arr[i]\n        qs(lo, j)\n        qs(i, hi)\n    qs(0, len(arr) - 1)\n    return arr\n",
+      "signature": "Partition pointers swapped without advancing (i/j never step past each other) \u2014 boundary confusion causes an endless loop.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "Execution step limit exceeded (possible infinite loop)."
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "Execution step limit exceeded (possible infinite loop)."
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "Execution step limit exceeded (possible infinite loop)."
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "Execution step limit exceeded (possible infinite loop)."
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "Execution step limit exceeded (possible infinite loop)."
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "Execution step limit exceeded (possible infinite loop)."
+          }
+        ],
+        "error_summary": "Execution step limit exceeded (possible infinite loop).; Execution step limit exceeded (possible infinite loop).; Execution step limit exceeded (possible infinite loop).; Execution step limit exceeded (possible infinite loop).; Execution step limit exceeded (possible infinite loop).; Execution step limit exceeded (possible infinite loop)."
+      }
+    },
+    {
+      "id": "SORT-01-b",
+      "concept": "sorting",
+      "expected_misconception": "SORT-01",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    def part(lo, hi):\n        pivot = arr[hi]\n        i = lo - 1\n        for j in range(lo, hi):\n            if arr[j] <= pivot:\n                i += 1\n                arr[i], arr[j] = arr[j], arr[i]\n        arr[i + 1], arr[hi] = arr[hi], arr[i + 1]\n        return i + 1\n    def qs(lo, hi):\n        if lo >= hi:\n            return\n        p = part(lo, hi)\n        qs(lo, p)\n        qs(p, hi)\n    qs(0, len(arr) - 1)\n    return arr\n",
+      "signature": "Recursion boundaries not stepped past the pivot (qs(lo,p), qs(p,hi)) \u2014 infinite recursion on identical sub-ranges.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "RecursionError: recursion depth too high (possible missing base case)."
+          }
+        ],
+        "error_summary": "RecursionError: recursion depth too high (possible missing base case).; RecursionError: recursion depth too high (possible missing base case).; RecursionError: recursion depth too high (possible missing base case).; RecursionError: recursion depth too high (possible missing base case).; RecursionError: recursion depth too high (possible missing base case).; RecursionError: recursion depth too high (possible missing base case)."
+      }
+    },
+    {
+      "id": "SORT-01-c",
+      "concept": "sorting",
+      "expected_misconception": "SORT-01",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    def part(lo, hi):\n        pivot = arr[hi]\n        i = lo\n        for j in range(lo, hi):\n            if arr[j] < pivot:\n                arr[i], arr[j] = arr[j], arr[i]\n                i += 1\n        return i\n    def qs(lo, hi):\n        if lo >= hi:\n            return\n        p = part(lo, hi)\n        qs(lo, p - 1)\n        qs(p + 1, hi)\n    qs(0, len(arr) - 1)\n    return arr\n",
+      "signature": "Pivot never placed back into its partition slot \u2014 boundary scheme incomplete.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              3,
+              2
+            ],
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              2,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              4,
+              5,
+              3
+            ],
+            "error": null
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              3,
+              9,
+              4
+            ],
+            "error": null
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              2,
+              3,
+              1,
+              0
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-02-a",
+      "concept": "sorting",
+      "expected_misconception": "SORT-02",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    n = len(arr)\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if arr[j] > arr[j + 1]:\n                arr[j] = arr[j + 1]\n    return arr\n",
+      "signature": "Direct assignment instead of swap \u2014 arr[j] destroyed, values lost.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              1,
+              2
+            ],
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              1,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              1,
+              2,
+              2,
+              3
+            ],
+            "error": null
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              2,
+              3,
+              4
+            ],
+            "error": null
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-02-b",
+      "concept": "sorting",
+      "expected_misconception": "SORT-02",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    n = len(arr)\n    for i in range(n):\n        m = i\n        for k in range(i + 1, n):\n            if arr[k] < arr[m]:\n                m = k\n        arr[i] = arr[m]\n    return arr\n",
+      "signature": "Selection step overwrites arr[i] instead of swapping \u2014 original value destroyed.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              1,
+              2
+            ],
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              1,
+              1,
+              1,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              1,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              1,
+              2,
+              2,
+              3
+            ],
+            "error": null
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              2,
+              3,
+              4
+            ],
+            "error": null
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-02-c",
+      "concept": "sorting",
+      "expected_misconception": "SORT-02",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    def merge(a, b):\n        out = []\n        i = j = 0\n        while i < len(a) and j < len(b):\n            if a[i] <= b[j]:\n                out.append(a[i])\n                i += 1\n            else:\n                out.append(a[i])\n                j += 1\n        out.extend(a[i:])\n        out.extend(b[j:])\n        return out\n    def ms(arr):\n        if len(arr) <= 1:\n            return arr\n        mid = len(arr) // 2\n        return merge(ms(arr[:mid]), ms(arr[mid:]))\n    return ms(list(nums))\n",
+      "signature": "Merge writes a[i] while advancing j \u2014 overwrites the slot's intended value, losing b[j].",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              3,
+              3,
+              3
+            ],
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "error": null
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              2,
+              2,
+              2
+            ],
+            "error": null
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              5,
+              5,
+              5,
+              5,
+              5
+            ],
+            "error": null
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              9,
+              9,
+              9,
+              9
+            ],
+            "error": null
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              2,
+              2,
+              2,
+              3
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-03-a",
+      "concept": "sorting",
+      "expected_misconception": "SORT-03",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    n = len(arr)\n    for i in range(n):\n        m = i\n        for k in range(0, n):\n            if arr[k] < arr[m]:\n                m = k\n        arr[i], arr[m] = arr[m], arr[i]\n    return arr\n",
+      "signature": "Inner scan re-traverses the whole array every pass (no shrinking boundary) \u2014 re-selects already-placed elements.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              3,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              4,
+              3,
+              2,
+              5,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              2,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              5,
+              4,
+              2,
+              3,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              9,
+              2,
+              3,
+              4,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              3,
+              1,
+              2,
+              0
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-03-b",
+      "concept": "sorting",
+      "expected_misconception": "SORT-03",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    n = len(arr)\n    for i in range(n - 1):\n        for j in range(n):\n            if arr[j] > arr[j + 1]:\n                arr[j], arr[j + 1] = arr[j + 1], arr[j]\n    return arr\n",
+      "signature": "Inner loop never shrinks and walks past the array end \u2014 boundary traversal confusion (IndexError).",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          }
+        ],
+        "error_summary": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n; IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args "
+      }
+    },
+    {
+      "id": "SORT-03-c",
+      "concept": "sorting",
+      "expected_misconception": "SORT-03",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    n = len(arr)\n    for i in range(n - 1):\n        for j in range(n - 1 - i, n):\n            if arr[j] > arr[j + 1]:\n                arr[j], arr[j + 1] = arr[j + 1], arr[j]\n    return arr\n",
+      "signature": "Shrinks the scan from the WRONG end (starts at the already-sorted tail) \u2014 early pairs never compared.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n"
+          }
+        ],
+        "error_summary": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in sort_list\nIndexError: list index out of range\n; IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args "
+      }
+    },
+    {
+      "id": "SORT-04-a",
+      "concept": "sorting",
+      "expected_misconception": "SORT-04",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    def ms(lo, hi):\n        if lo >= hi:\n            return\n        mid = (lo + hi) // 2\n        ms(lo, mid)\n        ms(mid + 1, hi)\n        i, j = lo, mid + 1\n        while i <= mid and j <= hi:\n            if arr[i] <= arr[j]:\n                i += 1\n            else:\n                arr[i], arr[j] = arr[j], arr[i]\n                j += 1\n    ms(0, len(arr) - 1)\n    return arr\n",
+      "signature": "Attempts to merge in place by naive element exchanges without a buffer \u2014 left half never re-merged, order corrupted.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 4,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              4,
+              3,
+              5
+            ],
+            "error": null
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              3,
+              9,
+              4
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-04-b",
+      "concept": "sorting",
+      "expected_misconception": "SORT-04",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    def ms(lo, hi):\n        if lo >= hi:\n            return\n        mid = (lo + hi) // 2\n        ms(lo, mid)\n        ms(mid + 1, hi)\n        temp = sorted(arr[lo:hi + 1])\n        arr[lo:hi] = temp\n    ms(0, len(arr) - 1)\n    return arr\n",
+      "signature": "Merged slice copied back to the wrong offsets (arr[lo:hi] instead of arr[lo:hi+1]).",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              1,
+              3,
+              1,
+              2
+            ],
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              3,
+              4,
+              4,
+              4,
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              2,
+              2,
+              2,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              1,
+              1,
+              4,
+              5,
+              4,
+              4,
+              2,
+              3
+            ],
+            "error": null
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              9,
+              9,
+              9,
+              9,
+              2,
+              3,
+              4
+            ],
+            "error": null
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              3,
+              3,
+              3,
+              1,
+              0
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-04-c",
+      "concept": "sorting",
+      "expected_misconception": "SORT-04",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    def ms(a):\n        if len(a) <= 1:\n            return a\n        mid = len(a) // 2\n        left, right = ms(a[:mid]), ms(a[mid:])\n        merged = []\n        i = j = 0\n        while i < len(left) and j < len(right):\n            if left[i] <= right[j]:\n                merged.append(left[i])\n                i += 1\n            else:\n                merged.append(right[j])\n                j += 1\n        while i < len(left):\n            merged.append(left[i])\n            i += 1\n        return merged\n    return ms(list(nums))\n",
+      "signature": "Merge drops the remaining right-half tail (missing copy-back segment).",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 5,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              3
+            ],
+            "error": null
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2
+            ],
+            "error": null
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              4,
+              5
+            ],
+            "error": null
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              0,
+              1,
+              2
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-05-a",
+      "concept": "sorting",
+      "expected_misconception": "SORT-05",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    def qs(lo, hi):\n        if lo >= hi:\n            return\n        pivot_idx = hi\n        for j in range(lo, hi):\n            if arr[j] < arr[pivot_idx]:\n                arr[pivot_idx], arr[j] = arr[j], arr[pivot_idx]\n        qs(lo, pivot_idx - 1)\n        qs(pivot_idx + 1, hi)\n    qs(0, len(arr) - 1)\n    return arr\n",
+      "signature": "Pivot slot swapped directly during the scan while arr[pivot_idx] keeps being referenced \u2014 comparisons run against a moved pivot.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 6,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              3,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              2,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              5,
+              4,
+              3,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              9,
+              4,
+              3,
+              2,
+              1
+            ],
+            "error": null
+          },
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              3,
+              2,
+              1,
+              0
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-05-b",
+      "concept": "sorting",
+      "expected_misconception": "SORT-05",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    def qs(lo, hi):\n        if lo >= hi:\n            return\n        pivot_idx = (lo + hi) // 2\n        i, j = lo, hi\n        while i <= j:\n            while arr[i] < arr[pivot_idx]:\n                i += 1\n            while arr[j] > arr[pivot_idx]:\n                j -= 1\n            if i <= j:\n                arr[i], arr[j] = arr[j], arr[i]\n                i += 1\n                j -= 1\n        qs(lo, j)\n        qs(i, hi)\n    qs(0, len(arr) - 1)\n    return arr\n",
+      "signature": "Pivot referenced by a slot index that swaps silently move \u2014 scans read a stale pivot element.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 5,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 5,
+            "name": "c6",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              0,
+              2,
+              1,
+              3
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "SORT-05-c",
+      "concept": "sorting",
+      "expected_misconception": "SORT-05",
+      "problem": "Sort a list of integers in ascending order and return the sorted list. Implement sort_list(nums). Example: [3, 1, 2] -> [1, 2, 3].",
+      "entry_function": "sort_list",
+      "code": "def sort_list(nums):\n    arr = list(nums)\n    def qs(lo, hi):\n        if lo >= hi:\n            return\n        arr[lo], arr[(lo + hi) // 2] = arr[(lo + hi) // 2], arr[lo]\n        pivot_idx = lo\n        i, j = lo, hi\n        while i < j:\n            while i < j and arr[i] <= arr[pivot_idx]:\n                i += 1\n            while i < j and arr[j] >= arr[pivot_idx]:\n                j -= 1\n            if i < j:\n                arr[i], arr[j] = arr[j], arr[i]\n        arr[lo], arr[j] = arr[j], arr[lo]\n        qs(lo, j - 1)\n        qs(j + 1, hi)\n    qs(0, len(arr) - 1)\n    return arr\n",
+      "signature": "Pivot slot (arr[pivot_idx]) still referenced after the scan swaps move its value away.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 5,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              3,
+              1,
+              2
+            ],
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              5,
+              1,
+              2,
+              3,
+              4
+            ],
+            "error": null
+          },
+          {
+            "index": 2,
+            "name": "c3",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              2,
+              1,
+              2
+            ],
+            "error": null
+          },
+          {
+            "index": 3,
+            "name": "c4",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              5,
+              1,
+              2,
+              3,
+              4
+            ],
+            "error": null
+          },
+          {
+            "index": 4,
+            "name": "c5",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              9,
+              2,
+              4,
+              3
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-01-a",
+      "concept": "arrays",
+      "expected_misconception": "ARR-01",
+      "problem": "Check whether a string is a palindrome using two pointers moving from both ends towards the middle. Implement is_palindrome(s). Example: 'level' -> True, 'test' -> False.",
+      "entry_function": "is_palindrome",
+      "code": "def is_palindrome(s):\n    i, j = 0, len(s) - 1\n    while i < j:\n        if s[i] != s[j]:\n            return False\n        while s[i] == ' ':\n            i += 1\n        while s[j] == ' ':\n            j -= 1\n        i += 1\n        j -= 1\n    return True\n",
+      "signature": "Inner pointer loops lack the left < right crossing check \u2014 pointers run off the string (IndexError).",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 2,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: string index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in is_palindrome\nIndexError: string index out of range\n"
+          }
+        ],
+        "error_summary": "IndexError: string index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 6, in is_palindrome\nIndexError: string index out of range\n"
+      }
+    },
+    {
+      "id": "ARR-01-b",
+      "concept": "arrays",
+      "expected_misconception": "ARR-01",
+      "problem": "On a sorted list, pair_sum(nums, target) returns the indices [i, j] (i < j) of the first pair, scanning from the ends inward, whose values sum to target, or None. Example: pair_sum([1, 3, 5, 7], 8) -> [0, 3].",
+      "entry_function": "pair_sum",
+      "code": "def pair_sum(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        s = nums[left] + nums[right]\n        if s == target:\n            return [left, right]\n        if s < target:\n            left += 1\n            while nums[left] == nums[left - 1]:\n                left += 1\n        else:\n            right -= 1\n            while nums[right] == nums[right + 1]:\n                right -= 1\n    return None\n",
+      "signature": "Dedup skip-loops advance pointers without re-checking left < right \u2014 index runs out of bounds.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 9, in pair_sum\nIndexError: list index out of range\n"
+          }
+        ],
+        "error_summary": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 9, in pair_sum\nIndexError: list index out of range\n"
+      }
+    },
+    {
+      "id": "ARR-01-c",
+      "concept": "arrays",
+      "expected_misconception": "ARR-01",
+      "problem": "Check whether a string is a palindrome using two pointers moving from both ends towards the middle. Implement is_palindrome(s). Example: 'level' -> True, 'test' -> False.",
+      "entry_function": "is_palindrome",
+      "code": "def is_palindrome(s):\n    i, j = 0, len(s) - 1\n    while i < j:\n        if s[i] != s[j]:\n            i += 1\n            while s[i] != s[j]:\n                i += 1\n        i += 1\n        j -= 1\n    return True\n",
+      "signature": "Nested character-scan loop has no i < j guard \u2014 pointers cross unchecked.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": true,
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": true,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-02-a",
+      "concept": "arrays",
+      "expected_misconception": "ARR-02",
+      "problem": "Check whether a string is a palindrome using two pointers moving from both ends towards the middle. Implement is_palindrome(s). Example: 'level' -> True, 'test' -> False.",
+      "entry_function": "is_palindrome",
+      "code": "def is_palindrome(s):\n    i, j = 0, len(s) - 1\n    while i < j:\n        if s[i] != j:\n            return False\n        i += 1\n        j -= 1\n    return True\n",
+      "signature": "Compares the character s[i] against the bare index j \u2014 index and value conflated.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": false,
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": false,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-02-b",
+      "concept": "arrays",
+      "expected_misconception": "ARR-02",
+      "problem": "On a sorted list, pair_sum(nums, target) returns the indices [i, j] (i < j) of the first pair, scanning from the ends inward, whose values sum to target, or None. Example: pair_sum([1, 3, 5, 7], 8) -> [0, 3].",
+      "entry_function": "pair_sum",
+      "code": "def pair_sum(nums, target):\n    seen = {}\n    for i, v in enumerate(nums):\n        need = target - v\n        if need in seen:\n            return [seen[need], i]\n        seen[i] = v\n    return None\n",
+      "signature": "Hash keyed by INDEX (seen[i] = v) instead of by value \u2014 index/value conflation.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              3,
+              3
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-02-c",
+      "concept": "arrays",
+      "expected_misconception": "ARR-02",
+      "problem": "On a sorted list, pair_sum(nums, target) returns the indices [i, j] (i < j) of the first pair, scanning from the ends inward, whose values sum to target, or None. Example: pair_sum([1, 3, 5, 7], 8) -> [0, 3].",
+      "entry_function": "pair_sum",
+      "code": "def pair_sum(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        s = nums[left] + nums[right]\n        if s == target:\n            return [nums[left], nums[right]]\n        if s < target:\n            left += 1\n        else:\n            right -= 1\n    return None\n",
+      "signature": "Returns the VALUES where indices were requested \u2014 index and value roles swapped.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              7
+            ],
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              2,
+              8
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-03-a",
+      "concept": "arrays",
+      "expected_misconception": "ARR-03",
+      "problem": "Check whether a string is a palindrome using two pointers moving from both ends towards the middle. Implement is_palindrome(s). Example: 'level' -> True, 'test' -> False.",
+      "entry_function": "is_palindrome",
+      "code": "def is_palindrome(s):\n    i, j = 0, len(s)\n    while i < j:\n        if s[i] != s[j]:\n            return False\n        i += 1\n        j -= 1\n    return True\n",
+      "signature": "Right pointer initialized to len(s) \u2014 exclusive bound used as inclusive (off-by-one).",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: string index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 4, in is_palindrome\nIndexError: string index out of range\n"
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: string index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 4, in is_palindrome\nIndexError: string index out of range\n"
+          }
+        ],
+        "error_summary": "IndexError: string index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 4, in is_palindrome\nIndexError: string index out of range\n; IndexError: string index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args"
+      }
+    },
+    {
+      "id": "ARR-03-b",
+      "concept": "arrays",
+      "expected_misconception": "ARR-03",
+      "problem": "On a sorted list, pair_sum(nums, target) returns the indices [i, j] (i < j) of the first pair, scanning from the ends inward, whose values sum to target, or None. Example: pair_sum([1, 3, 5, 7], 8) -> [0, 3].",
+      "entry_function": "pair_sum",
+      "code": "def pair_sum(nums, target):\n    left, right = 0, len(nums)\n    while left < right:\n        s = nums[left] + nums[right]\n        if s == target:\n            return [left, right]\n        if s < target:\n            left += 1\n        else:\n            right -= 1\n    return None\n",
+      "signature": "right = len(nums) \u2014 0-indexed exclusive length used as an inclusive index (off-by-one).",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 4, in pair_sum\nIndexError: list index out of range\n"
+          }
+        ],
+        "error_summary": "IndexError: list index out of range\nTraceback (most recent call last):\n  File \"C:\\Users\\nidhi\\OneDrive\\Documents\\CogniDSA_EnhancedUI\\EnhancedUI_CogniDSA\\test_engine.py\", line 169, in run_test_case\n    result[\"value\"] = fn(*args) if args else fn()\n                      ~~^^^^^^^\n  File \"<learner_code>\", line 4, in pair_sum\nIndexError: list index out of range\n"
+      }
+    },
+    {
+      "id": "ARR-03-c",
+      "concept": "arrays",
+      "expected_misconception": "ARR-03",
+      "problem": "On a sorted list, pair_sum(nums, target) returns the indices [i, j] (i < j) of the first pair, scanning from the ends inward, whose values sum to target, or None. Example: pair_sum([1, 3, 5, 7], 8) -> [0, 3].",
+      "entry_function": "pair_sum",
+      "code": "def pair_sum(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        s = nums[left] + nums[right]\n        if s == target:\n            return [left, right]\n        if s < target:\n            left += 1\n        else:\n            right -= 1\n        if right - left == 1:\n            break\n    return None\n",
+      "signature": "Window size computed as right - left (exclusive) when the window holds right - left + 1 items \u2014 stops one pair early.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-04-a",
+      "concept": "arrays",
+      "expected_misconception": "ARR-04",
+      "problem": "On a sorted list, pair_sum(nums, target) returns the indices [i, j] (i < j) of the first pair, scanning from the ends inward, whose values sum to target, or None. Example: pair_sum([1, 3, 5, 7], 8) -> [0, 3].",
+      "entry_function": "pair_sum",
+      "code": "def pair_sum(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        s = nums[left] + nums[right]\n        if s == target:\n            return [left, right]\n        left += 1\n        right -= 1\n    return None\n",
+      "signature": "Both pointers moved unconditionally every iteration \u2014 valid segments skipped.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 2,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": null
+          },
+          {
+            "index": 1,
+            "name": "c2",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-04-b",
+      "concept": "arrays",
+      "expected_misconception": "ARR-04",
+      "problem": "Check whether a string is a palindrome using two pointers moving from both ends towards the middle. Implement is_palindrome(s). Example: 'level' -> True, 'test' -> False.",
+      "entry_function": "is_palindrome",
+      "code": "def is_palindrome(s):\n    i, j = 0, len(s) - 1\n    while i < j:\n        if s[i] != s[j]:\n            return False\n        i += 2\n        j -= 2\n    return True\n",
+      "signature": "Pointers advanced in lock-step (+2/-2) regardless of evaluation \u2014 inner comparisons skipped.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": true,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-04-c",
+      "concept": "arrays",
+      "expected_misconception": "ARR-04",
+      "problem": "On a sorted list, pair_sum(nums, target) returns the indices [i, j] (i < j) of the first pair, scanning from the ends inward, whose values sum to target, or None. Example: pair_sum([1, 3, 5, 7], 8) -> [0, 3].",
+      "entry_function": "pair_sum",
+      "code": "def pair_sum(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        s = nums[left] + nums[right]\n        if s == target:\n            return [left, right]\n        if s < target:\n            left += 1\n        else:\n            right -= 2\n    return None\n",
+      "signature": "Asynchronous pointer stall: right jumps by 2 on the shrinking side while left crawls \u2014 segments skipped.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 1,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": null,
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-05-a",
+      "concept": "arrays",
+      "expected_misconception": "ARR-05",
+      "problem": "set_first(nums, val) replaces the first element of nums with val in place and returns nums. Example: set_first([1, 2, 3], 9) -> [9, 2, 3].",
+      "entry_function": "set_first",
+      "code": "def set_first(nums, val):\n    head = nums[:1]\n    head[0] = val\n    return nums\n",
+      "signature": "Mutates a slice believing it aliases the original list (it is a copy) \u2014 original unchanged.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              3
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-05-b",
+      "concept": "arrays",
+      "expected_misconception": "ARR-05",
+      "problem": "reverse_k(nums, k) reverses the first k elements of nums in place and returns nums. Example: reverse_k([1, 2, 3, 4], 2) -> [2, 1, 3, 4].",
+      "entry_function": "reverse_k",
+      "code": "def reverse_k(nums, k):\n    head = nums[:k]\n    head.reverse()\n    return nums\n",
+      "signature": "Reverses a slice copy expecting nums to change \u2014 slice/memory-reference aliasing assumption.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    },
+    {
+      "id": "ARR-05-c",
+      "concept": "arrays",
+      "expected_misconception": "ARR-05",
+      "problem": "sort_first_two(nums) sorts the first two elements of nums in place and returns nums. Example: sort_first_two([2, 1, 3]) -> [1, 2, 3].",
+      "entry_function": "sort_first_two",
+      "code": "def sort_first_two(nums):\n    part = nums[:2]\n    part.sort()\n    return nums\n",
+      "signature": "Sorts a slice assuming it is a live view of nums \u2014 the copy is mutated instead.",
+      "runner_summary": {
+        "all_passed": false,
+        "passed_count": 0,
+        "failed_count": 1,
+        "failed_results": [
+          {
+            "index": 0,
+            "name": "c1",
+            "visible": true,
+            "passed": false,
+            "input": null,
+            "expected": null,
+            "actual": [
+              2,
+              1,
+              3
+            ],
+            "error": null
+          }
+        ],
+        "error_summary": ""
+      }
+    }
+  ]
+}

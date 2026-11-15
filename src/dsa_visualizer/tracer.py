@@ -11,6 +11,7 @@ the trace, we actually run the code.
 import io
 import sys
 import traceback
+import types
 
 # Safety valve: stop tracing after this many events so infinite loops can't
 # hang the whole pipeline (this is the "brute force" protection).
@@ -18,30 +19,134 @@ MAX_TRACE_EVENTS = 1500
 
 FAKE_FILENAME = "generated_code.py"
 
+# How many linked-list nodes to render in one chain before truncating.
+MAX_CHAIN_NODES = 24
 
-def _safe_value(value, limit: int = 160) -> str:
-    """Turn a Python value into a short, JSON-friendly string."""
+
+def _safe_value(value, limit: int = 160, depth: int = 2) -> str:
+    """Turn a Python value into a short, JSON-friendly string.
+
+    Formatting rules (learner-friendly, no giant dumps):
+    * primitives -> repr;
+    * collections -> formatted item-by-item with a depth budget so nested
+      object instances never explode into ``<__main__.X object at 0x…>``;
+    * classes, functions and modules -> a compact ``<class X>`` /
+      ``<function x>`` tag (never the raw ``mappingproxy`` of a class);
+    * linked-list style nodes (``val`` + ``next``) -> a readable chain
+      like ``5 → 6 → 4 → None``.
+    """
     try:
-        if isinstance(value, bool) or value is None:
+        if value is None or isinstance(value, bool):
             return repr(value)
-        if isinstance(value, (int, float, str)):
+        if isinstance(value, (int, float)):
             return repr(value)
-        if isinstance(value, (list, tuple, dict, set)):
-            return repr(value)[:limit]
-        # Show an object's attributes so things like linked-list nodes render
-        # meaningfully (e.g. {'val': 1, 'next': <object>}).
-        if hasattr(value, "__dict__"):
-            return repr(vars(value))[:limit]
+        if isinstance(value, str):
+            s = repr(value)
+            return s if len(s) <= limit else s[:limit] + "…"
+        if isinstance(value, (list, tuple, set, frozenset)):
+            if depth <= 0:
+                return f"<{type(value).__name__} of length {len(value)}>"
+            items = list(value)
+            open_c, close_c = ("(", ")") if isinstance(value, tuple) else (
+                ("[", "]") if isinstance(value, list) else ("{", "}")
+            )
+            body = ", ".join(
+                _safe_value(v, max(limit // 2, 40), depth - 1) for v in items[:12]
+            )
+            more = f", …(+{len(items) - 12})" if len(items) > 12 else ""
+            s = f"{open_c}{body}{more}{close_c}"
+            return s if len(s) <= limit else s[:limit] + "…"
+        if isinstance(value, dict):
+            if depth <= 0:
+                return f"<dict of length {len(value)}>"
+            body = ", ".join(
+                f"{_safe_value(k, 40, depth - 1)}: {_safe_value(v, max(limit // 2, 40), depth - 1)}"
+                for k, v in list(value.items())[:12]
+            )
+            more = f", …(+{len(value) - 12})" if len(value) > 12 else ""
+            s = "{" + body + more + "}"
+            return s if len(s) <= limit else s[:limit] + "…"
+        if isinstance(value, types.ModuleType):
+            return f"<module {getattr(value, '__name__', '?')}>"
+        if isinstance(value, type):
+            return f"<class {getattr(value, '__name__', '?')}>"
+        if callable(value):
+            return f"<function {getattr(value, '__name__', '?')}>"
+        # A linked-list style chain renders as "5 → 6 → 4 → None" instead of
+        # a pile of object addresses (cycles guarded by visited-id set).
+        if hasattr(value, "val") and hasattr(value, "next"):
+            chain = _linked_chain(value)
+            if chain is not None:
+                return chain if len(chain) <= limit else chain[:limit] + "…"
+        if depth > 0 and hasattr(value, "__dict__"):
+            attrs = vars(value)
+            if attrs and not isinstance(attrs, types.MappingProxyType):
+                body = ", ".join(
+                    f"{k}: {_safe_value(v, max(limit // 2, 40), depth - 1)}"
+                    for k, v in list(attrs.items())[:8]
+                )
+                s = f"{type(value).__name__}({body})"
+                return s if len(s) <= limit else s[:limit] + "…"
+            if not attrs:
+                return f"<{type(value).__name__}>"
         return f"<{type(value).__name__}>"
     except Exception:
         return "<unserializable>"
 
 
+def _linked_chain(node) -> "str | None":
+    """Render a val/next chain like ``5 → 6 → 4 → None``.
+
+    Returns ``None`` if the object does not actually behave like a linked-list
+    node chain, so the caller can fall through to generic formatting.
+    """
+    parts: list[str] = []
+    visited: set[int] = set()
+    count = 0
+    current = node
+    while current is not None:
+        obj_id = id(current)
+        if obj_id in visited:
+            parts.append("…(cycle)")
+            break
+        visited.add(obj_id)
+        if count >= MAX_CHAIN_NODES:
+            parts.append(f"…(+{MAX_CHAIN_NODES} shown)")
+            break
+        try:
+            val = current.val
+            nxt = current.next
+        except Exception:
+            return None
+        if isinstance(val, str):
+            parts.append(repr(val))
+        elif isinstance(val, (int, float, bool)) or val is None:
+            parts.append(repr(val) if isinstance(val, bool) else str(val))
+        else:
+            parts.append(_safe_value(val, 60, 1))
+        count += 1
+        current = nxt
+    if count == 0:
+        return None
+    parts.append("None")
+    return " → ".join(parts)
+
+
 def _snapshot_variables(frame) -> dict:
-    """Snapshot local variables of a frame as simple strings."""
+    """Snapshot the meaningful local variables of a frame as simple strings.
+
+    Skips noise that is never a *state* the learner reasons about:
+    dunder names, classes, functions, modules — so a module-level
+    ``def add_two_numbers(...)`` step shows the data variables, not
+    ``mappingproxy({...})`` dumps of the class object.
+    """
     snapshot = {}
     for name, value in frame.f_locals.items():
         if name.startswith("__"):
+            continue
+        if isinstance(value, (type, types.ModuleType)):
+            continue
+        if callable(value) and not (hasattr(value, "val") and hasattr(value, "next")):
             continue
         snapshot[name] = _safe_value(value)
     return snapshot

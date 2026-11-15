@@ -25,19 +25,22 @@ if str(SRC_PATH) not in sys.path:
 from clm_store import (
     DEFAULT_DB_PATH,
     get_learner_concept,
+    get_taxonomy_misconceptions,
     list_all_learners,
     list_concepts_for_learner,
     upsert_learner_concept
 )
 import uuid
 from evidence_logger import (
+    get_recent_evidence,
     log_chat_confusion,
+    log_quiz_error,
     log_test_result,
     log_viz_hesitation,
     resolve_chat_confusions,
     update_clm_from_evidence
 )
-from misconception_math import clamp_delta, strongest
+from misconception_math import clamp_delta, normalize_scores, strongest
 from orchestrator import run_session
 from test_engine import (
     MAX_SCORED_SUBMISSIONS,
@@ -52,11 +55,30 @@ from test_engine import (
 from dsa_visualizer.config import settings
 from dsa_visualizer.llm import LLMUnavailableError
 from dsa_visualizer.tutor import (
+    VALID_MISCONCEPTION_IDS,
     analyze_test_submission,
     generate_test_suite,
+    generate_theory_quiz,
     generate_tutor_answer,
+    judge_interview_answer,
     classify_question_misconception,
     classify_misconception_structured
+)
+from quiz_engine import (
+    MCQ_OPTIONS_REQUIRED,
+    MAX_QUIZ_REGENERATION_ATTEMPTS,
+    OBJECTIVE_MISCO_SEVERITY,
+    OBJECTIVE_MISCO_WEIGHT,
+    apply_quiz_deltas,
+    falsify_quiz_for_client,
+    grade_objective,
+    init_quiz_db,
+    load_quiz,
+    quiz_state_for_learner,
+    resolve_target_misconception,
+    validate_generated_quiz,
+    _set_quiz_status,
+    _load_and_persist_quiz,
 )
 
 app = FastAPI(title="CogniDSA Local Server", version="2.0.0")
@@ -180,6 +202,29 @@ def _template_session_result(request: "SessionRequest", db_path: str) -> dict[st
     suite = fallback_suite(request.concept)
     code = suite["reference_code"]
     problem_text = request.problem.strip() or suite["problem"]
+
+    # The DSA guardrail still applies on the deterministic seam (the real
+    # pipeline runs it as node 0). Skipped only when no keys are configured,
+    # so the seam stays usable for fully-offline tests.
+    if settings.is_groq_configured or settings.is_openrouter_configured:
+        from dsa_visualizer.guardrail import (
+            DSA_ONLY_REJECTION_REASON,
+            classify_is_dsa,
+        )
+        from dsa_visualizer.llm import LLMUnavailableError as _llm_err
+        try:
+            if not classify_is_dsa(problem_text):
+                print(f"[Server /session] Guardrail rejected non-DSA input.", flush=True)
+                return {
+                    "problem": problem_text,
+                    "rejected": True,
+                    "rejection_reason": DSA_ONLY_REJECTION_REASON,
+                    "output_path": "",
+                    "code": "",
+                    "adaptation_context": {},
+                }
+        except _llm_err:
+            raise  # honest "LLM is off" 503 from /session
 
     # Mirror the pipeline's codegen style: a runnable demo invocation so the
     # trace captures real computation instead of just a function definition.
@@ -778,6 +823,458 @@ def evaluate_test_submission(request: TestEvaluateRequest) -> dict[str, Any]:
         import traceback
         traceback.print_exc()
         raise HTTPException(status_code=500, detail=f"Failed to evaluate submission: {str(exc)}")
+
+
+# --------------------------------------------------------------------------- #
+# Theory quiz (post coding-test phase)                                         #
+# --------------------------------------------------------------------------- #
+
+class QuizGenerateRequest(BaseModel):
+    learner_id: str
+    concept: str
+    problem: str = ""
+    suite_id: Optional[str] = None
+    code: Optional[str] = None
+    db_path: Optional[str] = None
+
+
+class QuizSubmitRequest(BaseModel):
+    learner_id: str
+    concept: str
+    quiz_id: str
+    answers: Optional[list[dict[str, Any]]] = None
+    skip: bool = False
+    db_path: Optional[str] = None
+
+
+def _last_test_summary(
+    learner_id: str, concept: str, suite_id: Optional[str], target_db: str
+) -> str:
+    """Build the coding-test summary shown to the quiz generator — real data only."""
+    for event in get_recent_evidence(learner_id, concept, limit=20, db_path=target_db):
+        if event["evidence_type"] != "test_result":
+            continue
+        if suite_id and event["payload"].get("suite_id") != suite_id:
+            continue
+        if event["payload"].get("all_passed") is True:
+            return "the learner PASSED the coding test (their code applied the concept correctly)"
+        return (
+            f"the learner FAILED the coding test "
+            f"({event['payload'].get('failed_count', '?')} case(s) failed; "
+            f"all_passed=False)"
+        )
+    return "no coding-test outcome recorded yet for this session"
+
+
+def _tracked_misconceptions_payload(learner: dict) -> list[dict[str, Any]]:
+    scores = normalize_scores(learner.get("misconception_scores"))
+    severity_map = {"low": "low", "moderate": "medium", "high": "high"}
+    return [
+        {
+            "id": mid,
+            "strength": strength,
+            "severity": severity_map.get(learner.get("severity", "low"), "low"),
+        }
+        for mid, strength in sorted(scores.items(), key=lambda kv: -kv[1])
+    ]
+
+
+def _quiz_concept_summary(concept: Optional[str]) -> str:
+    summaries = {
+        "arrays_two_pointer": (
+            "Two-pointer technique: maintain to indices moving according to a "
+            "condition; pointers usually start at both ends and move towards each "
+            "other; every pointer move must respect array bounds and the loop "
+            "invariant; index and stored VALUE are different things."
+        ),
+        "recursion": (
+            "Recursion: function calls itself on a smaller subproblem; a base case "
+            "stops the recursion; each call has its OWN stack frame and locals; the "
+            "return value of the recursive call must be propagated back."
+        ),
+        "sorting": (
+            "Comparison sorting: indices swap elements rather than overwrite them; "
+            "the outer loop must visit every element before the array is sorted; "
+            "counting-sort uses a count array; stability matters when duplicate "
+            "keys carry extra data."
+        ),
+        "sorting (advanced)": (
+            "Sorting beyond the basics: partition schemes, stability, complexity "
+            "boundaries between O(n log n) and O(n^2), and when non-comparison "
+            "sorts (counting/radix) apply."
+        )
+    }
+    return summaries.get(concept, "")
+
+
+@app.post("/quiz/generate")
+def generate_quiz(request: QuizGenerateRequest) -> dict[str, Any]:
+    """Generate (or resume) the one-attempt theory quiz for (learner, concept)."""
+    if not request.learner_id or not request.learner_id.strip():
+        raise HTTPException(status_code=400, detail="A learner is required for the quiz.")
+    if not request.concept or not request.concept.strip():
+        raise HTTPException(status_code=400, detail="A concept is required for the quiz.")
+    if not request.problem or not request.problem.strip():
+        raise HTTPException(status_code=400, detail="Problem statement cannot be empty.")
+    # Validate the concept BEFORE creating anything: a quiz created under an
+    # unknown concept cannot update the cognitive model at submit time and
+    # would crash /quiz/submit with a raw 500.
+    from clm_store import VALID_CONCEPTS, normalize_concept
+    request.concept = normalize_concept(request.concept)
+    if request.concept not in VALID_CONCEPTS:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unknown concept '{request.concept}'. Allowed: {', '.join(sorted(VALID_CONCEPTS))}.",
+        )
+
+    target_db = get_active_db_path(request.db_path)
+    init_quiz_db(target_db)
+    print(f"[Server /quiz/generate] learner='{request.learner_id}' concept='{request.concept}'", flush=True)
+
+    # Honest LLM preflight: generation is LLM-only, no template/mock questions.
+    if not (settings.is_groq_configured or settings.is_openrouter_configured):
+        raise HTTPException(status_code=503, detail="LLM is off: cannot generate a theory quiz without an API key.")
+
+    existing = quiz_state_for_learner(request.learner_id, request.concept, db_path=target_db,
+                                      suite_id=request.suite_id)
+    if existing and existing["status"] in ("open",):
+        row = load_quiz(existing["quiz_id"], db_path=target_db)
+        payload = falsify_quiz_for_client({"quiz_id": row["quiz_id"], **row})
+        payload["status"] = "resumed"
+        return payload
+    if existing and existing["status"] in ("submitted", "skipped"):
+        # This suite's quiz was already taken — no retake of the SAME quiz.
+        # A new coding test (new suite_id) unlocks a fresh quiz.
+        raise HTTPException(
+            status_code=409,
+            detail="A theory quiz was already completed for this test; retakes are not allowed.",
+        )
+    if not request.suite_id:
+        # Suite-less client: keep the legacy one-quiz-per-concept rule.
+        legacy = quiz_state_for_learner(request.learner_id, request.concept, db_path=target_db)
+        if legacy and legacy["status"] in ("submitted", "skipped"):
+            raise HTTPException(
+                status_code=409,
+                detail="A theory quiz was already completed for this learner and concept; retakes are not allowed.",
+            )
+
+    learner = get_learner_concept(request.learner_id, request.concept, db_path=target_db) or {}
+    tracked = _tracked_misconceptions_payload(learner)
+    scores = normalize_scores(learner.get("misconception_scores"))
+    taxonomy_ids = {t.upper() for t in get_taxonomy_misconceptions()}
+
+    # Keep generation context to server-owned truth only.
+    test_summary = _last_test_summary(request.learner_id, request.concept, request.suite_id, target_db)
+
+    try:
+        summary_text = _quiz_concept_summary(request.concept)
+        raw = generate_theory_quiz(
+            concept=request.concept,
+            problem=request.problem,
+            learner_code=request.code,
+            test_summary=test_summary,
+            tracked_misconceptions=tracked,
+            concept_summary=summary_text,
+        )
+    except Exception as exc:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=503, detail=f"LLM is off: theory quiz generation failed ({exc})")
+
+    errors = validate_generated_quiz(raw, taxonomy_ids or VALID_MISCONCEPTION_IDS)
+    regens = 0
+    while errors and regens < MAX_QUIZ_REGENERATION_ATTEMPTS:
+        regens += 1
+        print(f"[Server /quiz/generate] Attempt {regens} rejected by validation: {errors}", flush=True)
+        try:
+            raw = generate_theory_quiz(
+                concept=request.concept,
+                problem=request.problem,
+                learner_code=request.code,
+                test_summary=test_summary,
+                tracked_misconceptions=tracked,
+                concept_summary=summary_text,
+            )
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail=f"LLM is off: theory quiz regeneration failed ({exc})")
+        errors = validate_generated_quiz(raw, taxonomy_ids or VALID_MISCONCEPTION_IDS)
+    if errors:
+        raise HTTPException(
+            status_code=503,
+            detail=f"LLM is off: the generated quiz failed validation {MAX_QUIZ_REGENERATION_ATTEMPTS + 1} times ({errors[:3]}).",
+        )
+
+    quiz_id = f"quiz_{uuid.uuid4().hex[:10]}"
+    questions = raw["questions"]
+    keys = {
+        str(i): {
+            "target": str(q.get("target_misconception", "NONE")).strip().upper(),
+            "correct_options": (
+                [q["correct_index"]] if q["q_type"] == "mcq"
+                else list(q.get("correct_index") or []) if q["q_type"] == "msq"
+                else []
+            ),
+            "why": str(q.get("why", ""))[:400],
+            "key_points": q.get("key_points"),
+            "model_used": str(raw.get("_model_used", "")),
+        }
+        for i, q in enumerate(questions)
+    }
+    context_json = json.dumps({
+        "test_summary": test_summary,
+        "tracked": tracked,
+        "code": (request.code or "")[:4000],
+        "model_used": str(raw.get("_model_used", "")),
+    })
+    _load_and_persist_quiz(
+        quiz_id=quiz_id,
+        learner_id=request.learner_id,
+        concept=request.concept,
+        source_problem=request.problem,
+        questions_json=json.dumps(questions),
+        keys_json=json.dumps(keys),
+        context_json=context_json,
+        db_path=target_db,
+        suite_id=request.suite_id or None,
+    )
+    row = load_quiz(quiz_id, db_path=target_db)
+    payload = falsify_quiz_for_client(row)
+    payload["regeneration_attempts"] = regens
+    payload["status"] = "ready"
+    print(f"[Server /quiz/generate] Quiz {quiz_id} ready (regens={regens}).", flush=True)
+    return payload
+
+
+@app.get("/quiz/state")
+def quiz_state(
+    learner_id: Optional[str] = None,
+    concept: Optional[str] = None,
+    suite_id: Optional[str] = None,
+    db_path: Optional[str] = None,
+) -> dict[str, Any]:
+    """Return the latest quiz status for (learner, concept[, suite])."""
+    if not learner_id or not concept:
+        return {"status": "absent", "quiz_id": None}
+    target_db = get_active_db_path(db_path)
+    init_quiz_db(target_db)
+    overview = quiz_state_for_learner(learner_id, concept, db_path=target_db, suite_id=suite_id)
+    if not overview:
+        return {"status": "absent", "quiz_id": None}
+    if overview["status"] == "open":
+        row = load_quiz(overview["quiz_id"], db_path=target_db)
+        if row:
+            payload = falsify_quiz_for_client(row)
+            payload["status"] = "open"
+            return payload
+    if overview["status"] in ("submitted", "skipped"):
+        # The quiz is finished: its graded outcome is no longer a secret
+        # (the learner already saw it at submit time), so the UI can render
+        # a completed panel instead of a raw "retakes not allowed" error.
+        row = load_quiz(overview["quiz_id"], db_path=target_db)
+        payload: dict[str, Any] = {"status": overview["status"], "quiz_id": overview["quiz_id"]}
+        if row:
+            result = row.get("result") or {}
+            if overview["status"] == "submitted" and result.get("results"):
+                payload["results"] = result["results"]
+                if result.get("clm_state"):
+                    payload["clm_state"] = result["clm_state"]
+            # Questions + original problem let the completed panel map answer
+            # indices back to option text and say WHICH quiz was taken.
+            payload["questions"] = falsify_quiz_for_client(row).get("questions", [])
+            if row.get("source_problem"):
+                payload["problem"] = row["source_problem"]
+            if overview["status"] == "skipped":
+                payload["skipped"] = True
+        return payload
+    return {"status": overview["status"], "quiz_id": overview["quiz_id"]}
+
+
+@app.post("/quiz/submit")
+def submit_quiz(request: QuizSubmitRequest) -> dict[str, Any]:
+    """Grade a quiz submission once, apply deltas exactly once, update the CLM."""
+    from clm_store import normalize_concept
+    request.concept = normalize_concept(request.concept)
+    target_db = get_active_db_path(request.db_path)
+    init_quiz_db(target_db)
+    row = load_quiz(request.quiz_id, db_path=target_db)
+    if not row:
+        raise HTTPException(status_code=404, detail="Quiz not found (unknown or expired quiz_id).")
+    if row["learner_id"] != request.learner_id or row["concept"] != request.concept:
+        raise HTTPException(status_code=403, detail="This quiz belongs to a different learner/concept.")
+
+    if row["status"] == "submitted":
+        raise HTTPException(status_code=409, detail="This quiz has already been submitted.")
+    if row["status"] == "skipped":
+        raise HTTPException(status_code=409, detail="This quiz was skipped and cannot be graded.")
+
+    print(f"[Server /quiz/submit] learner='{request.learner_id}' quiz='{request.quiz_id}' skip={request.skip}", flush=True)
+
+    if request.skip:
+        _set_quiz_status(request.quiz_id, "skipped", {"skipped": True}, db_path=target_db)
+        return {"status": "skipped", "score_updated": False, "clm_state": get_learner_concept(request.learner_id, request.concept, db_path=target_db)}
+
+    if not request.answers or not isinstance(request.answers, list):
+        raise HTTPException(status_code=400, detail="Answers must be a list of one entry per question.")
+
+    # Index answers by q_index for simple lookup
+    by_index: dict[int, Any] = {}
+    for entry in request.answers:
+        if not isinstance(entry, dict) or "q_index" not in entry:
+            raise HTTPException(status_code=400, detail="Every answer entry needs a q_index.")
+        try:
+            idx = int(entry["q_index"])
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail="q_index must be an integer.")
+        if idx in by_index:
+            raise HTTPException(status_code=409, detail="Duplicate q_index in answers.")
+        by_index[idx] = {k: v for k, v in entry.items() if k != "q_index"}
+    if set(by_index) != set(range(3)):
+        raise HTTPException(status_code=400, detail="Answers must cover exactly q_index 0, 1 and 2.")
+
+    questions = row["questions"]
+    keys = row["keys"]
+    learner = get_learner_concept(request.learner_id, request.concept, db_path=target_db) or {}
+    scores = normalize_scores(learner.get("misconception_scores"))
+    taxonomy_ids = {t.upper() for t in get_taxonomy_misconceptions()} or set(VALID_MISCONCEPTION_IDS)
+
+    results: list[dict[str, Any]] = []
+    gradings: list[dict[str, Any]] = []
+
+    # Grade MCQ / MSQ deterministically first, fail-fast on any malformed answer.
+    for idx in (0, 1):
+        q = questions[idx]
+        selected = by_index[idx].get("selected")
+        try:
+            grading = grade_objective(q, selected)
+        except ValueError as terr:
+            raise HTTPException(status_code=400, detail=f"Question {idx + 1} ({q['q_type']}): {terr}")
+        correct_opts = keys[str(idx)]["correct_options"]
+        target_raw = keys[str(idx)]["target"]
+        if target_raw != "NONE" and target_raw not in taxonomy_ids:
+            target_raw = "NONE"
+        gradings.append({
+            "idx": idx,
+            "type": q["q_type"],
+            "passed": grading["passed"],
+            "selected": grading["selected"],
+            "correct": correct_opts,
+            "target": target_raw,
+            "why": keys[str(idx)].get("why", ""),
+            "response_time_ms": int(by_index[idx].get("response_time_ms") or 0),
+            "model_used": "",
+            "offline": False,
+        })
+
+    # Interview: graded by the LLM judge (per-provider retries inside).
+    interview_answer = by_index[2].get("answer")
+    if not isinstance(interview_answer, str) or not interview_answer.strip():
+        raise HTTPException(status_code=400, detail="Question 3 (interview): a written answer is required.")
+    q2 = questions[2]
+    judge = judge_interview_answer(
+        concept=row["concept"],
+        problem=row["source_problem"],
+        question=q2.get("text", ""),
+        key_points=keys["2"].get("key_points") or [],
+        learner_answer=interview_answer,
+    )
+    judge_mid = judge.get("misconception_id")
+    judge_target = keys["2"].get("target", "NONE")
+    judge_target = (judge_mid or judge_target)
+    if judge_target not in taxonomy_ids:
+        judge_target = "NONE"
+    judge_delta = int(judge.get("delta") or 0)
+    gradings.append({
+        "idx": 2,
+        "type": "interview",
+        "passed": judge_delta < 0,
+        "selected": interview_answer[:2000],
+        "correct": keys["2"].get("key_points") or [],
+        "target": judge_target,
+        "severity": judge.get("severity") or OBJECTIVE_MISCO_SEVERITY,
+        "severity_weight": judge.get("severity_weight") or OBJECTIVE_MISCO_WEIGHT,
+        "judge_delta": judge_delta,
+        "why": judge.get("rationale", ""),
+        "response_time_ms": int(by_index[2].get("response_time_ms") or 0),
+        "model_used": judge.get("model_used", ""),
+        "offline": bool(judge.get("offline")),
+    })
+
+    # Sort gradings: decreases (passed) logged first so a removed misconception is
+    # not resurrected by a later increase on the same id in the same submit.
+    order = sorted(range(3), key=lambda i: 0 if gradings[i]["passed"] else 1)
+    deltas_applied: dict[str, int] = {}
+    for pos in order:
+        g = gradings[pos]
+        idx = g["idx"]
+        direction = -1 if g["passed"] else +1
+        target = resolve_target_misconception(g["target"], scores)
+        if g["type"] == "interview" and g["offline"]:
+            delta = g["judge_delta"] or None  # already clamped signed by the grader
+            if target is None:
+                delta = None
+        elif target:
+            delta = clamp_delta(
+                None,
+                severity=g.get("severity") or OBJECTIVE_MISCO_SEVERITY,
+                severity_weight=g.get("severity_weight") or OBJECTIVE_MISCO_WEIGHT,
+                direction=direction,
+            )
+        else:
+            delta = None
+        if target and delta:
+            deltas_applied[target] = deltas_applied.get(target, 0) + delta
+
+        log_quiz_error(
+            learner_id=request.learner_id,
+            concept=request.concept,
+            misconception_id=target,
+            quiz_id=request.quiz_id,
+            question_id=f"{request.quiz_id}_q{idx}",
+            selected_option=(json.dumps(g["selected"]) if not isinstance(g["selected"], str) else g["selected"])[:200],
+            correct_option=(json.dumps(g["correct"]) if not isinstance(g["correct"], str) else g["correct"])[:200],
+            response_time_ms=g["response_time_ms"],
+            severity=(g.get("severity") or OBJECTIVE_MISCO_SEVERITY) if target else "none",
+            severity_weight=(g.get("severity_weight") or OBJECTIVE_MISCO_WEIGHT) if target else 0.0,
+            misconception_delta=delta,
+            q_type=g["type"],
+            passed=g["passed"],
+            score_applied=(target is None or delta is None),
+            db_path=target_db,
+        )
+        g["applied_delta"] = delta
+        g["target_moved"] = target
+
+    clm_state = apply_quiz_deltas(learner_id=request.learner_id, concept=request.concept, db_path=target_db)
+
+    results = [
+        {
+            "q_index": g["idx"],
+            "q_type": g["type"],
+            "passed": g["passed"],
+            "selected": g["selected"],
+            "correct": g["correct"],
+            "applied_delta": g["applied_delta"],
+            "target_misconception": g.get("target_moved") or g["target"],
+            "why": g["why"],
+            "model_used": g["model_used"],
+            "offline": g["offline"],
+        }
+        for g in gradings
+    ]
+
+    _set_quiz_status(
+        request.quiz_id,
+        "submitted",
+        {"results": results, "clm_state": clm_state},
+        db_path=target_db,
+    )
+    return {
+        "status": "scored",
+        "results": results,
+        "deltas_applied": deltas_applied,
+        "score_updated": bool(deltas_applied),
+        "clm_state": clm_state,
+    }
 
 
 def main():

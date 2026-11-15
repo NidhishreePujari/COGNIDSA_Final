@@ -1,0 +1,260 @@
+{
+  "metric": "Visualization Selection Accuracy",
+  "n_cases": 25,
+  "correct": 25,
+  "result": "25/25",
+  "rate": 1.0,
+  "rows": [
+    {
+      "id": "VZ-01",
+      "part": "seam",
+      "concept": "recursion",
+      "expected_entry": "power",
+      "got_entry": "power",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-02",
+      "part": "seam",
+      "concept": "recursion",
+      "expected_entry": "power",
+      "got_entry": "power",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-03",
+      "part": "seam",
+      "concept": "recursion",
+      "expected_entry": "power",
+      "got_entry": "power",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-04",
+      "part": "seam",
+      "concept": "recursion",
+      "expected_entry": "power",
+      "got_entry": "power",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-05",
+      "part": "seam",
+      "concept": "recursion",
+      "expected_entry": "power",
+      "got_entry": "power",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-06",
+      "part": "seam",
+      "concept": "sorting",
+      "expected_entry": "sort_list",
+      "got_entry": "sort_list",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-07",
+      "part": "seam",
+      "concept": "sorting",
+      "expected_entry": "sort_list",
+      "got_entry": "sort_list",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-08",
+      "part": "seam",
+      "concept": "sorting",
+      "expected_entry": "sort_list",
+      "got_entry": "sort_list",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-09",
+      "part": "seam",
+      "concept": "sorting",
+      "expected_entry": "sort_list",
+      "got_entry": "sort_list",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-10",
+      "part": "seam",
+      "concept": "sorting",
+      "expected_entry": "sort_list",
+      "got_entry": "sort_list",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-11",
+      "part": "seam",
+      "concept": "arrays_two_pointer",
+      "expected_entry": "is_palindrome",
+      "got_entry": "is_palindrome",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-12",
+      "part": "seam",
+      "concept": "arrays_two_pointer",
+      "expected_entry": "is_palindrome",
+      "got_entry": "is_palindrome",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-13",
+      "part": "seam",
+      "concept": "arrays_two_pointer",
+      "expected_entry": "is_palindrome",
+      "got_entry": "is_palindrome",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-14",
+      "part": "seam",
+      "concept": "arrays_two_pointer",
+      "expected_entry": "is_palindrome",
+      "got_entry": "is_palindrome",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-15",
+      "part": "seam",
+      "concept": "arrays_two_pointer",
+      "expected_entry": "is_palindrome",
+      "got_entry": "is_palindrome",
+      "rendered": true,
+      "right_template": true,
+      "agreed": true
+    },
+    {
+      "id": "VZ-16",
+      "part": "real",
+      "concept": "recursion",
+      "rendered": true,
+      "defines_function": true,
+      "rejected": false,
+      "latency_s": 5.6,
+      "agreed": true
+    },
+    {
+      "id": "VZ-17",
+      "part": "real",
+      "concept": "recursion",
+      "rendered": true,
+      "defines_function": true,
+      "rejected": false,
+      "latency_s": 12.2,
+      "agreed": true
+    },
+    {
+      "id": "VZ-18",
+      "part": "real",
+      "concept": "recursion",
+      "rendered": true,
+      "defines_function": true,
+      "rejected": false,
+      "latency_s": 31.0,
+      "agreed": true
+    },
+    {
+      "id": "VZ-19",
+      "part": "real",
+      "concept": "recursion",
+      "rendered": true,
+      "defines_function": true,
+      "rejected": false,
+      "latency_s": 3.3,
+      "agreed": true
+    },
+    {
+      "id": "VZ-20",
+      "part": "real",
+      "concept": "sorting",
+      "rendered": true,
+      "defines_function": true,
+      "rejected": false,
+      "latency_s": 5.8,
+      "agreed": true
+    },
+    {
+      "id": "VZ-21",
+      "part": "real",
+      "concept": "sorting",
+      "rendered": true,
+      "defines_function": true,
+      "rejected": false,
+      "latency_s": 29.5,
+      "agreed": true
+    },
+    {
+      "id": "VZ-22",
+      "part": "real",
+      "concept": "arrays_two_pointer",
+      "rendered": true,
+      "defines_function": true,
+      "rejected": false,
+      "latency_s": 21.3,
+      "agreed": true
+    },
+    {
+      "id": "VZ-23",
+      "part": "real",
+      "concept": "arrays_two_pointer",
+      "rendered": true,
+      "defines_function": true,
+      "rejected": false,
+      "latency_s": 5.1,
+      "agreed": true
+    },
+    {
+      "id": "VZ-24",
+      "part": "real",
+      "concept": "arrays_two_pointer",
+      "rendered": true,
+      "defines_function": true,
+      "rejected": false,
+      "latency_s": 33.6,
+      "agreed": true
+    },
+    {
+      "id": "VZ-25",
+      "part": "real",
+      "concept": "arrays_two_pointer",
+      "rendered": true,
+      "defines_function": true,
+      "rejected": false,
+      "latency_s": 7.4,
+      "agreed": true
+    }
+  ],
+  "setup": "Part A drives server._template_session_result (production seam): the rendered code must be the concept's own fallback template (entry-function match, no cross-concept leak) AND a real HTML file must be written. Part B drives the real LLM pipeline over HTTP: a real render + a generated function for the problem."
+}

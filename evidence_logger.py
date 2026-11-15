@@ -129,10 +129,24 @@ def log_quiz_error(
     selected_option: str,
     correct_option: str,
     response_time_ms: int,
+    severity: Optional[str] = None,
+    severity_weight: Optional[float] = None,
+    misconception_delta: Optional[int] = None,
+    q_type: Optional[str] = None,
+    passed: Optional[bool] = None,
+    score_applied: bool = False,
     timestamp: Optional[str] = None,
     db_path: str = DEFAULT_DB_PATH
 ) -> int:
-    """Log quiz error evidence matching Phase 1 schema."""
+    """Log quiz error evidence matching Phase 1 schema.
+
+    Extended for the theory-quiz feature: objective questions (mcq/msq) and
+    LLM-judged interview answers may carry an LLM-guided strength change
+    (``misconception_delta``) plus the severity the judge assigned. The delta
+    is applied exactly once by :func:`update_clm_from_evidence` through the
+    shared unapplied-evidence loop — the row must therefore stay
+    ``score_applied=False`` (the default) until then.
+    """
     payload = {
         "evidence_type": "quiz_error",
         "learner_id": learner_id,
@@ -143,6 +157,11 @@ def log_quiz_error(
         "selected_option": selected_option,
         "correct_option": correct_option,
         "response_time_ms": response_time_ms,
+        "q_type": q_type,
+        "passed": passed,
+        "severity": severity,
+        "severity_weight": severity_weight,
+        "misconception_delta": misconception_delta,
         "timestamp": timestamp or datetime.now(timezone.utc).isoformat()
     }
     return _log_event(
@@ -151,6 +170,7 @@ def log_quiz_error(
         evidence_type="quiz_error",
         payload=payload,
         misconception_id=misconception_id,
+        score_applied=score_applied,
         timestamp=timestamp,
         db_path=db_path
     )
@@ -636,8 +656,11 @@ def update_clm_from_evidence(
     # Non-chat evidence (code errors, quiz errors, visualizer hesitation) has
     # no LLM delta. Give every unresolved misconception a starting strength so
     # the percentage is still meaningful and bounded.
+    # quiz_error is also excluded: theory-quiz rows ALWAYS carry an explicit
+    # LLM/deterministic delta, and a correct answer legitimately removes a
+    # misconception — re-seeding it here would resurrect it from the dead.
     for e in events:
-        if e["evidence_type"] in ("chat_confusion", "test_result"):
+        if e["evidence_type"] in ("chat_confusion", "test_result", "quiz_error"):
             # Both carry explicit LLM deltas handled above (and a negative
             # delta can legitimately remove a misconception, which must not
             # be resurrected here), so never re-seed them.

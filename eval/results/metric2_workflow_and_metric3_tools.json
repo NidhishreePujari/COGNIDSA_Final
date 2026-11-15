@@ -1,0 +1,816 @@
+{
+  "metric2": {
+    "metric": "Workflow Success",
+    "n_cases": 25,
+    "correct": 25,
+    "result": "25/25",
+    "rate": 1.0,
+    "rows": [
+      {
+        "id": "WF-01",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 7.86,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-02",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 14.06,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-03",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 23.4,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-04",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 8.35,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-05",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 7.12,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-06",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 5.89,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-07",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 17.67,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-08",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 29.33,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-09",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 22.38,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-10",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 7.2,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-11",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 34.2,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-12",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 31.55,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-13",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 2.08,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-14",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 13.21,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-15",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 24.03,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-16",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 3.59,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-17",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 4.27,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-18",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 29.5,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-19",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 18.84,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-20",
+        "kind": "dsa",
+        "success": true,
+        "rejected": false,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 12.21,
+        "has_output_path": true,
+        "has_code": true,
+        "rejection_reason": ""
+      },
+      {
+        "id": "WF-21",
+        "kind": "non_dsa",
+        "success": true,
+        "rejected": true,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 0.65,
+        "has_output_path": false,
+        "has_code": false,
+        "rejection_reason": "Only DSA problems are allowed \u2014 nothing else. I can only animate data-structures & algorithms problems (arrays, sorting,"
+      },
+      {
+        "id": "WF-22",
+        "kind": "non_dsa",
+        "success": true,
+        "rejected": true,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 0.83,
+        "has_output_path": false,
+        "has_code": false,
+        "rejection_reason": "Only DSA problems are allowed \u2014 nothing else. I can only animate data-structures & algorithms problems (arrays, sorting,"
+      },
+      {
+        "id": "WF-23",
+        "kind": "non_dsa",
+        "success": true,
+        "rejected": true,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 0.5,
+        "has_output_path": false,
+        "has_code": false,
+        "rejection_reason": "Only DSA problems are allowed \u2014 nothing else. I can only animate data-structures & algorithms problems (arrays, sorting,"
+      },
+      {
+        "id": "WF-24",
+        "kind": "non_dsa",
+        "success": true,
+        "rejected": true,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 0.57,
+        "has_output_path": false,
+        "has_code": false,
+        "rejection_reason": "Only DSA problems are allowed \u2014 nothing else. I can only animate data-structures & algorithms problems (arrays, sorting,"
+      },
+      {
+        "id": "WF-25",
+        "kind": "non_dsa",
+        "success": true,
+        "rejected": true,
+        "http_ok": true,
+        "status": 200,
+        "latency_s": 0.52,
+        "has_output_path": false,
+        "has_code": false,
+        "rejection_reason": "Only DSA problems are allowed \u2014 nothing else. I can only animate data-structures & algorithms problems (arrays, sorting,"
+      }
+    ],
+    "setup": "Real product path over HTTP: harness uvicorn on port 8766, real LLM pipeline (no template seam), all writes to the eval DB. Expectations frozen before any run."
+  },
+  "metric3": {
+    "metric": "Tool Success",
+    "n_calls": 54,
+    "successful": 54,
+    "result": "54/54",
+    "rate": 1.0,
+    "per_endpoint": {
+      "/chat/ask": "9/9",
+      "/learners": "9/9",
+      "/quiz/generate": "9/9",
+      "/quiz/submit": "9/9",
+      "/test/evaluate": "9/9",
+      "/test/start": "9/9"
+    },
+    "ledger": [
+      {
+        "scenario": "WF-01",
+        "endpoint": "/learners",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "ensure learner exists"
+      },
+      {
+        "scenario": "WF-01",
+        "endpoint": "/test/start",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "suite_c7f9eaa5a7"
+      },
+      {
+        "scenario": "WF-01",
+        "endpoint": "/test/evaluate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-01",
+        "endpoint": "/chat/ask",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "None"
+      },
+      {
+        "scenario": "WF-01",
+        "endpoint": "/quiz/generate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "quiz_62d103ae70"
+      },
+      {
+        "scenario": "WF-01",
+        "endpoint": "/quiz/submit",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-02",
+        "endpoint": "/learners",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "ensure learner exists"
+      },
+      {
+        "scenario": "WF-02",
+        "endpoint": "/test/start",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "suite_e354f49b7d"
+      },
+      {
+        "scenario": "WF-02",
+        "endpoint": "/test/evaluate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-02",
+        "endpoint": "/chat/ask",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "None"
+      },
+      {
+        "scenario": "WF-02",
+        "endpoint": "/quiz/generate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "quiz_78b8ee5a3f"
+      },
+      {
+        "scenario": "WF-02",
+        "endpoint": "/quiz/submit",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-05",
+        "endpoint": "/learners",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "ensure learner exists"
+      },
+      {
+        "scenario": "WF-05",
+        "endpoint": "/test/start",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "suite_bd626b567a"
+      },
+      {
+        "scenario": "WF-05",
+        "endpoint": "/test/evaluate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-05",
+        "endpoint": "/chat/ask",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "None"
+      },
+      {
+        "scenario": "WF-05",
+        "endpoint": "/quiz/generate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "quiz_db1f39ed80"
+      },
+      {
+        "scenario": "WF-05",
+        "endpoint": "/quiz/submit",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-08",
+        "endpoint": "/learners",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "ensure learner exists"
+      },
+      {
+        "scenario": "WF-08",
+        "endpoint": "/test/start",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "suite_d113ac766b"
+      },
+      {
+        "scenario": "WF-08",
+        "endpoint": "/test/evaluate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-08",
+        "endpoint": "/chat/ask",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "None"
+      },
+      {
+        "scenario": "WF-08",
+        "endpoint": "/quiz/generate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "quiz_a6bba0d152"
+      },
+      {
+        "scenario": "WF-08",
+        "endpoint": "/quiz/submit",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-09",
+        "endpoint": "/learners",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "ensure learner exists"
+      },
+      {
+        "scenario": "WF-09",
+        "endpoint": "/test/start",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "suite_1223c0a8a4"
+      },
+      {
+        "scenario": "WF-09",
+        "endpoint": "/test/evaluate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-09",
+        "endpoint": "/chat/ask",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "None"
+      },
+      {
+        "scenario": "WF-09",
+        "endpoint": "/quiz/generate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "quiz_d6a5b76839"
+      },
+      {
+        "scenario": "WF-09",
+        "endpoint": "/quiz/submit",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-12",
+        "endpoint": "/learners",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "ensure learner exists"
+      },
+      {
+        "scenario": "WF-12",
+        "endpoint": "/test/start",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "suite_bf78ea41e5"
+      },
+      {
+        "scenario": "WF-12",
+        "endpoint": "/test/evaluate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-12",
+        "endpoint": "/chat/ask",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "None"
+      },
+      {
+        "scenario": "WF-12",
+        "endpoint": "/quiz/generate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "quiz_89cad30a10"
+      },
+      {
+        "scenario": "WF-12",
+        "endpoint": "/quiz/submit",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-14",
+        "endpoint": "/learners",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "ensure learner exists"
+      },
+      {
+        "scenario": "WF-14",
+        "endpoint": "/test/start",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "suite_e33232fd5e"
+      },
+      {
+        "scenario": "WF-14",
+        "endpoint": "/test/evaluate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-14",
+        "endpoint": "/chat/ask",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "None"
+      },
+      {
+        "scenario": "WF-14",
+        "endpoint": "/quiz/generate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "quiz_af3a32a50a"
+      },
+      {
+        "scenario": "WF-14",
+        "endpoint": "/quiz/submit",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-15",
+        "endpoint": "/learners",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "ensure learner exists"
+      },
+      {
+        "scenario": "WF-15",
+        "endpoint": "/test/start",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "suite_af34c2fe72"
+      },
+      {
+        "scenario": "WF-15",
+        "endpoint": "/test/evaluate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-15",
+        "endpoint": "/chat/ask",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "REC-01"
+      },
+      {
+        "scenario": "WF-15",
+        "endpoint": "/quiz/generate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "quiz_2ee96ce49a"
+      },
+      {
+        "scenario": "WF-15",
+        "endpoint": "/quiz/submit",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-18",
+        "endpoint": "/learners",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "ensure learner exists"
+      },
+      {
+        "scenario": "WF-18",
+        "endpoint": "/test/start",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "suite_63c88976bc"
+      },
+      {
+        "scenario": "WF-18",
+        "endpoint": "/test/evaluate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      },
+      {
+        "scenario": "WF-18",
+        "endpoint": "/chat/ask",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "REC-01"
+      },
+      {
+        "scenario": "WF-18",
+        "endpoint": "/quiz/generate",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "quiz_382189e910"
+      },
+      {
+        "scenario": "WF-18",
+        "endpoint": "/quiz/submit",
+        "http_ok": true,
+        "status": 200,
+        "success": true,
+        "latency_s": 0,
+        "note": "scored"
+      }
+    ],
+    "setup": "Full learner chain per full_chain scenario: /learners, /session, /test/start, /test/evaluate, /chat/ask, /quiz/generate, /quiz/submit. Success = 2xx AND the payload the UI needs next (reply text for /chat/ask; scored status for /quiz/submit)."
+  }
+}

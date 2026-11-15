@@ -18,7 +18,7 @@ from typing import TypedDict
 from dsa_visualizer.classifier import classify_step_transitions
 from dsa_visualizer.config import settings
 from dsa_visualizer.explainer import explain_steps
-from dsa_visualizer.guardrail import classify_is_dsa
+from dsa_visualizer.guardrail import DSA_ONLY_REJECTION_REASON, classify_is_dsa
 from dsa_visualizer.llm import LLMUnavailableError, ask_llm
 from dsa_visualizer.safety import check_code_safety
 from dsa_visualizer.tracer import trace_code
@@ -70,11 +70,7 @@ def guardrail_node(state: WorkflowState) -> dict:
         return {"rejected": False, "rejection_reason": ""}
     return {
         "rejected": True,
-        "rejection_reason": (
-            "That doesn't look like a DSA/LeetCode-style problem, so I can't "
-            "visualize it. I only animate data-structures & algorithms problems "
-            "(arrays, sorting, two pointers, hashing, graphs, trees, DP, ...)."
-        ),
+        "rejection_reason": DSA_ONLY_REJECTION_REASON,
     }
 
 

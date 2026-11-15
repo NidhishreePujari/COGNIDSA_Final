@@ -1,0 +1,661 @@
+{
+  "metric": "Misconception Detection \u2014 Macro F1",
+  "n_cases": 69,
+  "n_classes": 16,
+  "n_online_calls": 69,
+  "macro_f1": 0.8715,
+  "accuracy": 0.8696,
+  "per_class": {
+    "ARR-01": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "ARR-02": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "ARR-03": {
+      "support": 3,
+      "precision": 0.6,
+      "recall": 1.0,
+      "f1": 0.75
+    },
+    "ARR-04": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "ARR-05": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "NONE": {
+      "support": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "REC-01": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "REC-02": {
+      "support": 3,
+      "precision": 0.75,
+      "recall": 1.0,
+      "f1": 0.8571
+    },
+    "REC-03": {
+      "support": 3,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "REC-04": {
+      "support": 6,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "REC-05": {
+      "support": 6,
+      "precision": 1.0,
+      "recall": 0.8333,
+      "f1": 0.9091
+    },
+    "SORT-01": {
+      "support": 6,
+      "precision": 0.6667,
+      "recall": 1.0,
+      "f1": 0.8
+    },
+    "SORT-02": {
+      "support": 6,
+      "precision": 0.8333,
+      "recall": 0.8333,
+      "f1": 0.8333
+    },
+    "SORT-03": {
+      "support": 6,
+      "precision": 0.8,
+      "recall": 0.6667,
+      "f1": 0.7273
+    },
+    "SORT-04": {
+      "support": 3,
+      "precision": 0.5,
+      "recall": 0.3333,
+      "f1": 0.4
+    },
+    "SORT-05": {
+      "support": 6,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667
+    }
+  },
+  "predictions": [
+    {
+      "id": "REC-01-a",
+      "expected": "REC-01",
+      "predicted": "REC-01",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 2.66
+    },
+    {
+      "id": "REC-01-b",
+      "expected": "REC-01",
+      "predicted": "REC-01",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.52
+    },
+    {
+      "id": "REC-01-c",
+      "expected": "REC-01",
+      "predicted": "REC-01",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.37
+    },
+    {
+      "id": "REC-02-a",
+      "expected": "REC-02",
+      "predicted": "REC-02",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.71
+    },
+    {
+      "id": "REC-02-b",
+      "expected": "REC-02",
+      "predicted": "REC-02",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.64
+    },
+    {
+      "id": "REC-02-c",
+      "expected": "REC-02",
+      "predicted": "REC-02",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.37
+    },
+    {
+      "id": "REC-03-a",
+      "expected": "REC-03",
+      "predicted": "REC-03",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.72
+    },
+    {
+      "id": "REC-03-b",
+      "expected": "REC-03",
+      "predicted": "REC-03",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.66
+    },
+    {
+      "id": "REC-03-c",
+      "expected": "REC-03",
+      "predicted": "REC-03",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.37
+    },
+    {
+      "id": "REC-04-a",
+      "expected": "REC-04",
+      "predicted": "REC-04",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.73
+    },
+    {
+      "id": "REC-04-b",
+      "expected": "REC-04",
+      "predicted": "REC-04",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 1.1
+    },
+    {
+      "id": "REC-04-c",
+      "expected": "REC-04",
+      "predicted": "REC-04",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 55.24
+    },
+    {
+      "id": "REC-05-a",
+      "expected": "REC-05",
+      "predicted": "REC-05",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.59
+    },
+    {
+      "id": "REC-05-b",
+      "expected": "REC-05",
+      "predicted": "REC-05",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.53
+    },
+    {
+      "id": "REC-05-c",
+      "expected": "REC-05",
+      "predicted": "REC-02",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.43
+    },
+    {
+      "id": "NONE-a",
+      "expected": "NONE",
+      "predicted": "NONE",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.79
+    },
+    {
+      "id": "NONE-b",
+      "expected": "NONE",
+      "predicted": "NONE",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.44
+    },
+    {
+      "id": "NONE-c",
+      "expected": "NONE",
+      "predicted": "NONE",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.52
+    },
+    {
+      "id": "SORT-01-a",
+      "expected": "SORT-01",
+      "predicted": "SORT-01",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.54
+    },
+    {
+      "id": "SORT-01-b",
+      "expected": "SORT-01",
+      "predicted": "SORT-01",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.68
+    },
+    {
+      "id": "SORT-01-c",
+      "expected": "SORT-01",
+      "predicted": "SORT-01",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.71
+    },
+    {
+      "id": "SORT-02-a",
+      "expected": "SORT-02",
+      "predicted": "SORT-02",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.67
+    },
+    {
+      "id": "SORT-02-b",
+      "expected": "SORT-02",
+      "predicted": "SORT-02",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.5
+    },
+    {
+      "id": "SORT-02-c",
+      "expected": "SORT-02",
+      "predicted": "SORT-04",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 54.12
+    },
+    {
+      "id": "SORT-03-a",
+      "expected": "SORT-03",
+      "predicted": "ARR-03",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 1.06
+    },
+    {
+      "id": "SORT-03-b",
+      "expected": "SORT-03",
+      "predicted": "ARR-03",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.56
+    },
+    {
+      "id": "SORT-03-c",
+      "expected": "SORT-03",
+      "predicted": "SORT-03",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.46
+    },
+    {
+      "id": "SORT-04-a",
+      "expected": "SORT-04",
+      "predicted": "SORT-02",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.69
+    },
+    {
+      "id": "SORT-04-b",
+      "expected": "SORT-04",
+      "predicted": "SORT-03",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.74
+    },
+    {
+      "id": "SORT-04-c",
+      "expected": "SORT-04",
+      "predicted": "SORT-04",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.47
+    },
+    {
+      "id": "SORT-05-a",
+      "expected": "SORT-05",
+      "predicted": "SORT-05",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.77
+    },
+    {
+      "id": "SORT-05-b",
+      "expected": "SORT-05",
+      "predicted": "SORT-05",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.64
+    },
+    {
+      "id": "SORT-05-c",
+      "expected": "SORT-05",
+      "predicted": "SORT-01",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.43
+    },
+    {
+      "id": "ARR-01-a",
+      "expected": "ARR-01",
+      "predicted": "ARR-01",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 54.86
+    },
+    {
+      "id": "ARR-01-b",
+      "expected": "ARR-01",
+      "predicted": "ARR-01",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 1.85
+    },
+    {
+      "id": "ARR-01-c",
+      "expected": "ARR-01",
+      "predicted": "ARR-01",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 2.32
+    },
+    {
+      "id": "ARR-02-a",
+      "expected": "ARR-02",
+      "predicted": "ARR-02",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.93
+    },
+    {
+      "id": "ARR-02-b",
+      "expected": "ARR-02",
+      "predicted": "ARR-02",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.74
+    },
+    {
+      "id": "ARR-02-c",
+      "expected": "ARR-02",
+      "predicted": "ARR-02",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.39
+    },
+    {
+      "id": "ARR-03-a",
+      "expected": "ARR-03",
+      "predicted": "ARR-03",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.85
+    },
+    {
+      "id": "ARR-03-b",
+      "expected": "ARR-03",
+      "predicted": "ARR-03",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.61
+    },
+    {
+      "id": "ARR-03-c",
+      "expected": "ARR-03",
+      "predicted": "ARR-03",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 52.87
+    },
+    {
+      "id": "ARR-04-a",
+      "expected": "ARR-04",
+      "predicted": "ARR-04",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 2.05
+    },
+    {
+      "id": "ARR-04-b",
+      "expected": "ARR-04",
+      "predicted": "ARR-04",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 1.21
+    },
+    {
+      "id": "ARR-04-c",
+      "expected": "ARR-04",
+      "predicted": "ARR-04",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.79
+    },
+    {
+      "id": "ARR-05-a",
+      "expected": "ARR-05",
+      "predicted": "ARR-05",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.66
+    },
+    {
+      "id": "ARR-05-b",
+      "expected": "ARR-05",
+      "predicted": "ARR-05",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.7
+    },
+    {
+      "id": "ARR-05-c",
+      "expected": "ARR-05",
+      "predicted": "ARR-05",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.68
+    },
+    {
+      "id": "REC-04-d",
+      "expected": "REC-04",
+      "predicted": "REC-04",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.82
+    },
+    {
+      "id": "REC-04-e",
+      "expected": "REC-04",
+      "predicted": "REC-04",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.73
+    },
+    {
+      "id": "REC-04-f",
+      "expected": "REC-04",
+      "predicted": "REC-04",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 52.86
+    },
+    {
+      "id": "REC-05-d",
+      "expected": "REC-05",
+      "predicted": "REC-05",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.95
+    },
+    {
+      "id": "REC-05-e",
+      "expected": "REC-05",
+      "predicted": "REC-05",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.48
+    },
+    {
+      "id": "REC-05-f",
+      "expected": "REC-05",
+      "predicted": "REC-05",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.53
+    },
+    {
+      "id": "SORT-01-d",
+      "expected": "SORT-01",
+      "predicted": "SORT-01",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.73
+    },
+    {
+      "id": "SORT-01-e",
+      "expected": "SORT-01",
+      "predicted": "SORT-01",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.38
+    },
+    {
+      "id": "SORT-01-f",
+      "expected": "SORT-01",
+      "predicted": "SORT-01",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 1.2
+    },
+    {
+      "id": "SORT-02-d",
+      "expected": "SORT-02",
+      "predicted": "SORT-02",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 1.16
+    },
+    {
+      "id": "SORT-02-e",
+      "expected": "SORT-02",
+      "predicted": "SORT-02",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.26
+    },
+    {
+      "id": "SORT-02-f",
+      "expected": "SORT-02",
+      "predicted": "SORT-02",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.37
+    },
+    {
+      "id": "SORT-03-d",
+      "expected": "SORT-03",
+      "predicted": "SORT-03",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 1.06
+    },
+    {
+      "id": "SORT-03-e",
+      "expected": "SORT-03",
+      "predicted": "SORT-03",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 53.44
+    },
+    {
+      "id": "SORT-03-f",
+      "expected": "SORT-03",
+      "predicted": "SORT-03",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 1.86
+    },
+    {
+      "id": "SORT-05-d",
+      "expected": "SORT-05",
+      "predicted": "SORT-01",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.59
+    },
+    {
+      "id": "SORT-05-e",
+      "expected": "SORT-05",
+      "predicted": "SORT-05",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.67
+    },
+    {
+      "id": "SORT-05-f",
+      "expected": "SORT-05",
+      "predicted": "SORT-01",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.97
+    },
+    {
+      "id": "NONE-d",
+      "expected": "NONE",
+      "predicted": "NONE",
+      "model_used": "groq:openai/gpt-oss-120b",
+      "offline": false,
+      "latency_s": 0.64
+    },
+    {
+      "id": "NONE-e",
+      "expected": "NONE",
+      "predicted": "NONE",
+      "model_used": "groq:openai/gpt-oss-20b",
+      "offline": false,
+      "latency_s": 0.58
+    },
+    {
+      "id": "NONE-f",
+      "expected": "NONE",
+      "predicted": "NONE",
+      "model_used": "groq:qwen/qwen3.8-27b",
+      "offline": false,
+      "latency_s": 0.64
+    }
+  ],
+  "setup": "Detector = tutor.analyze_test_submission (production path used by /test/evaluate), real LLM chain with rate-limit pacing (even Groq rotation + budget gate + checkpoint/resume). Ground truth frozen in eval/fixtures/misconception_cases.json before any run."
+}

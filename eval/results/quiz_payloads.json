@@ -1,0 +1,449 @@
+[
+  {
+    "prompt_id": "QZ-01",
+    "concept": "recursion",
+    "problem": "Write a recursive function factorial(n) that returns n! for n >= 0. Example: factorial(5) = 120.",
+    "learner_code": "def factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n",
+    "quiz_id": "quiz_f80b2e508f",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "Which of the following best describes the role of the base case in a recursive factorial function?",
+        "options": [
+          "It provides the initial value that all recursive calls eventually multiply together.",
+          "It ensures that the function will terminate by handling the smallest input value.",
+          "It creates a new stack frame for each recursive call.",
+          "It is used to optimize the recursion by caching results."
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Select all statements that are true about the stack frames created during the execution of factorial(4). (Choose 2 correct statements)",
+        "options": [
+          "Each call to factorial creates a new stack frame that holds its own copy of the parameter n.",
+          "The stack frames are reused across recursive calls, so only one frame exists at a time.",
+          "When factorial(4) calls factorial(3), the value of n in the outer frame remains 4 until the inner call returns.",
+          "The return value from factorial(3) is automatically multiplied by 4 in the outer frame."
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Explain how your factorial implementation propagates the result back up the call stack. Include in your answer how many times the multiplication operation occurs for factorial(3)."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-02",
+    "concept": "recursion",
+    "problem": "Write a recursive function fib(n) returning the nth Fibonacci number (fib(0)=0, fib(1)=1).",
+    "learner_code": "def fib(n):\n    if n <= 1:\n        return n\n    a, b = 0, 1\n    for _ in range(n - 1):\n        a, b = b, a + b\n    return b\n",
+    "quiz_id": "quiz_96a73de8ac",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "Which statement best describes the role of a base case in a recursive function?",
+        "options": [
+          "It provides the initial value that all recursive calls eventually return.",
+          "It prevents infinite recursion by terminating the call chain.",
+          "It is only used when the function has no parameters.",
+          "It ensures that the function uses a loop instead of recursion."
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Select all statements that are true about the stack frames created during recursion (choose 2).",
+        "options": [
+          "Each recursive call creates a new stack frame with its own local variables.",
+          "The stack frames are reused for subsequent calls after the previous one returns.",
+          "The return value of a recursive call is automatically added to the caller's stack frame.",
+          "The depth of recursion determines how many stack frames exist simultaneously."
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Explain how the return value of a recursive Fibonacci function propagates back to the original caller."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-03",
+    "concept": "recursion",
+    "problem": "Write a recursive function sum_list(nums) that adds up all numbers in a list.",
+    "learner_code": "def sum_list(nums):\n    if not nums:\n        return 0\n    return nums[0] + sum_list(nums[1:])\n",
+    "quiz_id": "quiz_571e63c7d4",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "Which of the following best describes the role of the base case in a recursive function?",
+        "options": [
+          "It provides the initial value that all recursive calls will add to.",
+          "It stops the recursion when a simple condition is met, preventing infinite calls.",
+          "It determines the order in which recursive calls are executed.",
+          "It is only needed for tail-recursive functions."
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Select all statements that correctly explain how values are propagated back through recursive calls in sum_list. (Choose all that apply)",
+        "options": [
+          "Each recursive call adds its first element to the result of the deeper call.",
+          "The return value of the deepest call is multiplied by the number of calls.",
+          "The stack frames are discarded after each call returns.",
+          "The final result is computed only after all calls have returned."
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Explain how your implementation of sum_list ensures that each element of the list is added exactly once, and describe what would happen if the base case were omitted."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-04",
+    "concept": "recursion",
+    "problem": "Write a recursive function power(base, exp) that computes base raised to exp without using ** or pow().",
+    "learner_code": "def power(base, exp):\n    if exp == 0:\n        return 1\n    result = base * power(base, exp - 1)\n",
+    "quiz_id": "quiz_77aab14d89",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "Which statement best describes why the base case is essential in a recursive function?",
+        "options": [
+          "It ensures the function eventually terminates by preventing infinite recursion.",
+          "It allows the function to use a different algorithm for small inputs.",
+          "It guarantees that the function will always return a numeric value.",
+          "It optimizes the function by caching results for repeated calls."
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Select all statements that correctly describe the role of the stack in recursion (choose 2).",
+        "options": [
+          "Each recursive call creates a new stack frame that stores its local variables.",
+          "The stack frame of a recursive call is reused by all subsequent calls.",
+          "The return value of a recursive call is stored in the caller\u2019s stack frame.",
+          "The stack automatically frees memory for a frame after the function returns."
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Explain how the return value of the recursive call in power(base, exp) is combined with the current call\u2019s result to compute the final answer."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-05",
+    "concept": "sorting",
+    "problem": "Implement bubble_sort(nums) that sorts a list of integers in ascending order and returns it.",
+    "learner_code": "def bubble_sort(nums):\n    arr = list(nums)\n    n = len(arr)\n    for i in range(n - 1):\n        for j in range(n - 1 - i):\n            if arr[j] > arr[j + 1]:\n                arr[j], arr[j + 1] = arr[j + 1], arr[j]\n    return arr\n",
+    "quiz_id": "quiz_d976aced6f",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "Which of the following statements best describes the role of the outer loop in a standard bubble sort algorithm?",
+        "options": [
+          "It ensures that each element is compared with every other element exactly once",
+          "It guarantees that the largest unsorted element moves to its final position in each pass",
+          "It performs a single pass over the array to sort it completely",
+          "It swaps elements only when the first element is larger than the second"
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Select all statements that are true about bubble sort's stability and time complexity.",
+        "options": [
+          "Bubble sort is stable because it only swaps adjacent elements",
+          "Its worst-case time complexity is O(n^2)",
+          "It can be made stable by using a temporary variable during swaps",
+          "Its best-case time complexity is O(n) when the input is already sorted"
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Explain how your implementation of bubble_sort handles duplicate values and why the algorithm remains stable."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-06",
+    "concept": "sorting",
+    "problem": "Implement selection_sort(nums) that sorts a list of integers in ascending order and returns it.",
+    "learner_code": "def selection_sort(nums):\n    arr = list(nums)\n    n = len(arr)\n    for i in range(n):\n        m = i\n        for k in range(i + 1, n):\n            if arr[k] < arr[m]:\n                m = k\n        arr[i], arr[m] = arr[m], arr[i]\n    return arr\n",
+    "quiz_id": "quiz_51cba8bda8",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "Which of the following statements best describes the role of the outer loop in selection sort?",
+        "options": [
+          "It repeatedly selects the smallest unsorted element and places it at the end of the sorted portion.",
+          "It repeatedly selects the smallest unsorted element and places it at the beginning of the sorted portion.",
+          "It repeatedly selects the largest unsorted element and places it at the beginning of the sorted portion.",
+          "It repeatedly selects the largest unsorted element and places it at the end of the sorted portion."
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Select all statements that are true about selection sort's stability and time complexity.",
+        "options": [
+          "Selection sort is stable if implemented with a temporary variable for swapping.",
+          "Selection sort has a best-case time complexity of O(n).",
+          "Selection sort always performs O(n^2) comparisons regardless of input order.",
+          "Selection sort can be made stable by using a sentinel value."
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Explain how your implementation of selection_sort handles duplicate values and why the algorithm remains correct."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-07",
+    "concept": "sorting",
+    "problem": "Implement insertion_sort(nums) that sorts a list of integers in ascending order and returns it.",
+    "learner_code": "def insertion_sort(nums):\n    arr = list(nums)\n    for i in range(1, len(arr)):\n        key = arr[i]\n        j = i - 1\n        while j >= 0 and arr[j] > key:\n            arr[j + 1] = arr[j]\n            j -= 1\n        arr[j + 1] = key\n    return arr\n",
+    "quiz_id": "quiz_f8ae04bd16",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "In the provided insertion sort implementation, what is the primary role of the variable `key`?",
+        "options": [
+          "To store the index of the last element in the sorted portion of the array",
+          "To hold the current element being inserted so it can be placed in its correct position after shifting",
+          "To count the number of swaps performed during the current iteration",
+          "To mark the boundary between the sorted and unsorted parts of the array"
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Which of the following statements are true regarding the behavior and properties of the provided insertion sort algorithm? (Select all that apply)",
+        "options": [
+          "The algorithm is stable, meaning equal elements retain their relative order from the input",
+          "The worst-case time complexity is O(n log n) when the input is reverse sorted",
+          "The algorithm performs in-place sorting with O(1) auxiliary space",
+          "The while loop condition `arr[j] > key` ensures that elements equal to `key` are not shifted, preserving stability"
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Explain why the inner `while` loop in your code uses the condition `arr[j] > key` instead of `arr[j] >= key`, and how this specific choice affects the stability of the sort."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-08",
+    "concept": "sorting",
+    "problem": "Implement merge_sort(nums) that sorts a list of integers in ascending order and returns it.",
+    "learner_code": "def merge_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    mid = len(nums) // 2\n    left = merge_sort(nums[:mid])\n    right = merge_sort(nums[mid:])\n    out = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i]); i += 1\n        else:\n            out.append(right[j]); j += 1\n    out.extend(left[i:]); out.extend(right[j:])\n    return out\n",
+    "quiz_id": "quiz_bc7fcf4aa2",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "In the provided merge_sort implementation, why is the condition `left[i] <= right[j]` used instead of `left[i] < right[j]` during the merge phase?",
+        "options": [
+          "To ensure that the algorithm runs in O(n log n) time complexity",
+          "To guarantee that the sort is stable, preserving the relative order of equal elements",
+          "To prevent index out-of-bounds errors when accessing the left and right subarrays",
+          "To minimize the number of comparisons required to merge the two halves"
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Which of the following statements correctly describe the theoretical properties or mechanics of the merge sort algorithm as implemented in the code? Select all that apply.",
+        "options": [
+          "The algorithm is a comparison-based sort that relies on dividing the input into smaller subproblems.",
+          "The space complexity is O(n) because new lists are created for the left and right halves and the final merged output.",
+          "The algorithm is unstable because it swaps elements in place during the merge process.",
+          "The time complexity is O(n log n) in the worst case because the list is halved log n times and merged in linear time.",
+          "The base case `len(nums) <= 1` is necessary to prevent infinite recursion in the divide step."
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Your code creates new lists for `left`, `right`, and `out` rather than modifying the original `nums` list in place. Explain the trade-off between this approach and an in-place merge sort, specifically regarding space complexity and stability."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-09",
+    "concept": "arrays_two_pointer",
+    "problem": "Implement is_palindrome(s) that checks whether a string reads the same forwards and backwards.",
+    "learner_code": "def is_palindrome(s):\n    i, j = 0, len(s) - 1\n    while i < j:\n        if s[i] != s[j]:\n            return False\n        i += 1\n        j -= 1\n    return True\n",
+    "quiz_id": "quiz_6ad332afb4",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "In the two-pointer palindrome check shown in your code, what do the variables i and j primarily represent?",
+        "options": [
+          "The characters currently being compared from the left and right ends",
+          "The index positions of the characters being compared from the left and right ends",
+          "The number of character pairs that have matched so far",
+          "The length of the substring still needing verification"
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Exactly four of the following statements about the two-pointer technique are correct. Select all correct statements.",
+        "options": [
+          "The two pointers must always begin at index 0 and index len(s) - 1.",
+          "Advancing both pointers toward each other shrinks the unchecked portion by two positions per loop iteration.",
+          "The loop condition must be i <= j so that the middle character of an odd-length string is explicitly checked.",
+          "Pointer updates must always keep indices within valid array bounds to avoid runtime errors.",
+          "The expression s[i] != s[j] compares the values stored at indices i and j, not the indices themselves.",
+          "If s[i] != s[j] at any point, the string cannot be a palindrome and the search can stop immediately."
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Your is_palindrome code moves i forward and j backward while i < j. Explain why i < j is used instead of i <= j, and clarify the distinction between the indices i and j and the values s[i] and s[j] used in the comparison."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-10",
+    "concept": "arrays_two_pointer",
+    "problem": "Implement pair_sum(nums, target) that on a sorted list returns the indices of two numbers adding up to target, or None.",
+    "learner_code": "def pair_sum(nums, target):\n    left, right = 0, len(nums) - 1\n    while left < right:\n        s = nums[left] + nums[right]\n        if s == target:\n            return [left, right]\n        if s < target:\n            left += 1\n        else:\n            right -= 1\n    return None\n",
+    "quiz_id": "quiz_152bd5b9df",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "Which of the following best describes the invariant maintained by the two-pointer algorithm in pair_sum?",
+        "options": [
+          "The sum of nums[left] and nums[right] is always equal to target",
+          "The left pointer never exceeds the right pointer",
+          "The left pointer always points to the smallest element not yet considered",
+          "The right pointer always points to the largest element not yet considered"
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Select all statements that are true about the pair_sum implementation: (choose all that apply)",
+        "options": [
+          "It returns the indices of the first pair that sums to target",
+          "It may return indices in any order",
+          "It guarantees O(n) time complexity",
+          "It requires the input array to be sorted"
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Explain why the algorithm uses a while loop with the condition left < right instead of left <= right."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-11",
+    "concept": "arrays_two_pointer",
+    "problem": "Implement reverse_list(nums) that reverses a list in place and returns it.",
+    "learner_code": "def reverse_list(nums):\n    i, j = 0, len(nums) - 1\n    while i < j:\n        nums[i], nums[j] = nums[j], nums[i]\n        i += 1\n        j -= 1\n    return nums\n",
+    "quiz_id": "quiz_034e9e1bfb",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "Which of the following best describes the loop invariant maintained during the two-pointer reversal of a list?",
+        "options": [
+          "Elements between indices i and j are already reversed",
+          "Elements outside the range [i, j] are unchanged and will remain unchanged",
+          "The sum of elements at positions i and j stays constant",
+          "The list is sorted in ascending order during the loop"
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Select all statements that are true about the two-pointer reversal algorithm: (choose all that apply)",
+        "options": [
+          "The algorithm runs in O(n) time",
+          "It requires O(n) additional space",
+          "It can be implemented recursively",
+          "The loop terminates when i equals j"
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Explain why the condition `while i < j` is sufficient to ensure every element is swapped exactly once during the in-place reversal."
+      }
+    ]
+  },
+  {
+    "prompt_id": "QZ-12",
+    "concept": "arrays_two_pointer",
+    "problem": "Implement move_zeroes(nums) that moves all zeroes in a list to the end while keeping the order of the rest.",
+    "learner_code": "def move_zeroes(nums):\n    insert = 0\n    for n in nums:\n        if n != 0:\n            nums[insert] = n\n            insert += 1\n    while insert < len(nums):\n        nums[insert] = 0\n        insert += 1\n    return nums\n",
+    "quiz_id": "quiz_917c1fd965",
+    "ok": true,
+    "questions": [
+      {
+        "q_index": 0,
+        "q_type": "mcq",
+        "text": "Which of the following best describes the role of the 'insert' pointer in the move_zeroes algorithm?",
+        "options": [
+          "It tracks the position where the next non-zero element should be placed.",
+          "It counts the total number of zeros encountered so far.",
+          "It marks the end of the array after all zeros have been moved.",
+          "It indicates the current index being examined during iteration."
+        ]
+      },
+      {
+        "q_index": 1,
+        "q_type": "msq",
+        "text": "Select all statements that are true about the loop invariant maintained by the algorithm: \"All elements before index 'insert' are non\u2011zero and in original order.\"",
+        "options": [
+          "The invariant holds after each iteration of the for\u2011loop.",
+          "The invariant is violated when a zero is encountered in the input.",
+          "The invariant remains true until the while\u2011loop starts.",
+          "The invariant guarantees that the relative order of non\u2011zeros is preserved."
+        ]
+      },
+      {
+        "q_index": 2,
+        "q_type": "interview",
+        "text": "Explain how the algorithm ensures that all zeros are moved to the end while keeping the relative order of non\u2011zero elements. Reference the roles of the two pointers and the two loops in your explanation."
+      }
+    ]
+  }
+]

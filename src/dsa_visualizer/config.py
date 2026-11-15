@@ -33,12 +33,12 @@ class Settings:
         )
         self.tutor_model = os.getenv(
             "TUTOR_MODEL",
-            self.groq_model if self.groq_api_key else "meta-llama/llama-3.2-3b-instruct:free"
+            self.groq_model if self.groq_api_key else "google/gemma-4-31b-it:free"
         )
         # Dedicated context-aware structured misconception classifier model
         self.classifier_model = os.getenv(
             "CLASSIFIER_MODEL",
-            self.groq_model if self.groq_api_key else "qwen/qwen3.8-27b"
+            self.groq_model if self.groq_api_key else "nvidia/nemotron-3.5-lightning:free"
         )
         self.fallback_model = os.getenv("LLM_MODEL", "nvidia/nemotron-3.5-lightning:free")
 

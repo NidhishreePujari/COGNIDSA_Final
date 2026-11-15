@@ -279,6 +279,22 @@ ipcMain.handle('evaluate-test', async (event, payload) => {
   return makeHttpRequest('/test/evaluate', 'POST', payload, 180000);
 });
 
+ipcMain.handle('generate-quiz', async (event, payload) => {
+  console.log(`[IPC generate-quiz] Generating theory quiz for learner='${payload.learner_id}', concept='${payload.concept}'`);
+  return makeHttpRequest('/quiz/generate', 'POST', payload, 300000);
+});
+
+ipcMain.handle('submit-quiz', async (event, payload) => {
+  console.log(`[IPC submit-quiz] Submitting quiz for learner='${payload.learner_id}', quiz='${payload.quiz_id}'`);
+  return makeHttpRequest('/quiz/submit', 'POST', payload, 300000);
+});
+
+ipcMain.handle('quiz-state', async (event, { learnerId, concept, suiteId }) => {
+  console.log(`[IPC quiz-state] Checking quiz state for learner='${learnerId}', concept='${concept}', suite='${suiteId || ''}'`);
+  const params = `learner_id=${encodeURIComponent(learnerId || '')}&concept=${encodeURIComponent(concept || '')}&suite_id=${encodeURIComponent(suiteId || '')}`;
+  return makeHttpRequest(`/quiz/state?${params}`, 'GET', null, 30000);
+});
+
 app.whenReady().then(async () => {
   const alreadyRunning = await isServerAlreadyRunning(1000);
   if (alreadyRunning) {

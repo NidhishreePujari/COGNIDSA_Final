@@ -1,0 +1,875 @@
+{
+  "metric": "Execution Correctness",
+  "n_cases": 28,
+  "correct": 28,
+  "result": "28/28",
+  "rate": 1.0,
+  "rows": [
+    {
+      "id": "EX-01",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "sum with edge cases",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "single",
+          "passed": true,
+          "actual": 5
+        },
+        {
+          "name": "negatives",
+          "passed": true,
+          "actual": 2
+        },
+        {
+          "name": "dups",
+          "passed": true,
+          "actual": 9
+        }
+      ]
+    },
+    {
+      "id": "EX-02",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "max, None on empty",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "single",
+          "passed": true,
+          "actual": 7
+        },
+        {
+          "name": "all_negative",
+          "passed": true,
+          "actual": -2
+        },
+        {
+          "name": "mixed",
+          "passed": true,
+          "actual": 9
+        }
+      ]
+    },
+    {
+      "id": "EX-03",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "case-insensitive vowel count",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "none",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "mixed_case",
+          "passed": true,
+          "actual": 3
+        },
+        {
+          "name": "all_upper",
+          "passed": true,
+          "actual": 5
+        }
+      ]
+    },
+    {
+      "id": "EX-04",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "digit sum, negatives via abs",
+      "case_results": [
+        {
+          "name": "zero",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "single",
+          "passed": true,
+          "actual": 7
+        },
+        {
+          "name": "negative",
+          "passed": true,
+          "actual": 6
+        },
+        {
+          "name": "multi",
+          "passed": true,
+          "actual": 27
+        }
+      ]
+    },
+    {
+      "id": "EX-05",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "iterative fibonacci",
+      "case_results": [
+        {
+          "name": "n0",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "n1",
+          "passed": true,
+          "actual": 1
+        },
+        {
+          "name": "n10",
+          "passed": true,
+          "actual": 55
+        }
+      ]
+    },
+    {
+      "id": "EX-06",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "classic binary search",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": -1
+        },
+        {
+          "name": "single_hit",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "hit",
+          "passed": true,
+          "actual": 2
+        },
+        {
+          "name": "miss",
+          "passed": true,
+          "actual": -1
+        }
+      ]
+    },
+    {
+      "id": "EX-07",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "non-strict sortedness",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": true
+        },
+        {
+          "name": "single",
+          "passed": true,
+          "actual": true
+        },
+        {
+          "name": "sorted",
+          "passed": true,
+          "actual": true
+        },
+        {
+          "name": "unsorted",
+          "passed": true,
+          "actual": false
+        },
+        {
+          "name": "equal_ok",
+          "passed": true,
+          "actual": true
+        }
+      ]
+    },
+    {
+      "id": "EX-08",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "stable merge of two sorted lists",
+      "case_results": [
+        {
+          "name": "both_empty",
+          "passed": true,
+          "actual": []
+        },
+        {
+          "name": "singles",
+          "passed": true,
+          "actual": [
+            1,
+            2
+          ]
+        },
+        {
+          "name": "interleave",
+          "passed": true,
+          "actual": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        {
+          "name": "dups",
+          "passed": true,
+          "actual": [
+            2,
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EX-09",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "collapse consecutive duplicates only",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": []
+        },
+        {
+          "name": "single",
+          "passed": true,
+          "actual": [
+            5
+          ]
+        },
+        {
+          "name": "runs",
+          "passed": true,
+          "actual": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "non_consecutive_dups",
+          "passed": true,
+          "actual": [
+            1,
+            2,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EX-10",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "second largest, distinct values",
+      "case_results": [
+        {
+          "name": "two",
+          "passed": true,
+          "actual": 1
+        },
+        {
+          "name": "all_equal",
+          "passed": true,
+          "actual": null
+        },
+        {
+          "name": "mixed",
+          "passed": true,
+          "actual": 3
+        },
+        {
+          "name": "dup_max",
+          "passed": true,
+          "actual": 2
+        },
+        {
+          "name": "four",
+          "passed": true,
+          "actual": 3
+        }
+      ]
+    },
+    {
+      "id": "EX-11",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "reverse word order, normalize spaces",
+      "case_results": [
+        {
+          "name": "two_words",
+          "passed": true,
+          "actual": "world hello"
+        },
+        {
+          "name": "spaces",
+          "passed": true,
+          "actual": "b a"
+        },
+        {
+          "name": "single",
+          "passed": true,
+          "actual": "Hi"
+        },
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": ""
+        }
+      ]
+    },
+    {
+      "id": "EX-12",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "clamp into [lo, hi]",
+      "case_results": [
+        {
+          "name": "inside",
+          "passed": true,
+          "actual": 2
+        },
+        {
+          "name": "above",
+          "passed": true,
+          "actual": 3
+        },
+        {
+          "name": "below",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "at_bounds",
+          "passed": true,
+          "actual": 3
+        }
+      ]
+    },
+    {
+      "id": "EX-13",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "sum of even values",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "no_evens",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "mixed",
+          "passed": true,
+          "actual": 6
+        },
+        {
+          "name": "negative_even",
+          "passed": true,
+          "actual": -2
+        }
+      ]
+    },
+    {
+      "id": "EX-14",
+      "kind": "correct",
+      "expected_verdict": "correct",
+      "runner_agreed": true,
+      "note": "manual string-to-int with sign",
+      "case_results": [
+        {
+          "name": "positive",
+          "passed": true,
+          "actual": 42
+        },
+        {
+          "name": "negative",
+          "passed": true,
+          "actual": -7
+        },
+        {
+          "name": "zero",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "plus",
+          "passed": true,
+          "actual": 9
+        }
+      ]
+    },
+    {
+      "id": "EX-15",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "nums[:-1] drops the final element",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "single",
+          "passed": false,
+          "actual": 0
+        },
+        {
+          "name": "negatives",
+          "passed": false,
+          "actual": 0
+        },
+        {
+          "name": "dups",
+          "passed": false,
+          "actual": 6
+        }
+      ]
+    },
+    {
+      "id": "EX-16",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "seed value 0 + no empty guard",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": false,
+          "actual": 0
+        },
+        {
+          "name": "single",
+          "passed": true,
+          "actual": 7
+        },
+        {
+          "name": "all_negative",
+          "passed": false,
+          "actual": 0
+        },
+        {
+          "name": "mixed",
+          "passed": true,
+          "actual": 9
+        }
+      ]
+    },
+    {
+      "id": "EX-17",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "missing case normalization",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "none",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "mixed_case",
+          "passed": true,
+          "actual": 3
+        },
+        {
+          "name": "all_upper",
+          "passed": false,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "id": "EX-18",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "negative n never enters the loop",
+      "case_results": [
+        {
+          "name": "zero",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "single",
+          "passed": true,
+          "actual": 7
+        },
+        {
+          "name": "negative",
+          "passed": false,
+          "actual": 0
+        },
+        {
+          "name": "multi",
+          "passed": true,
+          "actual": 27
+        }
+      ]
+    },
+    {
+      "id": "EX-19",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "wrong base case for n=0",
+      "case_results": [
+        {
+          "name": "n0",
+          "passed": false,
+          "actual": 1
+        },
+        {
+          "name": "n1",
+          "passed": true,
+          "actual": 1
+        },
+        {
+          "name": "n10",
+          "passed": false,
+          "actual": 89
+        }
+      ]
+    },
+    {
+      "id": "EX-20",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "i > 0 skips the first element",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": -1
+        },
+        {
+          "name": "single_hit",
+          "passed": false,
+          "actual": -1
+        },
+        {
+          "name": "hit",
+          "passed": true,
+          "actual": 2
+        },
+        {
+          "name": "miss",
+          "passed": true,
+          "actual": -1
+        }
+      ]
+    },
+    {
+      "id": "EX-21",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "off-by-one loop bound (IndexError)",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": true
+        },
+        {
+          "name": "single",
+          "passed": false,
+          "actual": null
+        },
+        {
+          "name": "sorted",
+          "passed": false,
+          "actual": null
+        },
+        {
+          "name": "unsorted",
+          "passed": true,
+          "actual": false
+        },
+        {
+          "name": "equal_ok",
+          "passed": false,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "EX-22",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "missing out.extend(b[j:])",
+      "case_results": [
+        {
+          "name": "both_empty",
+          "passed": true,
+          "actual": []
+        },
+        {
+          "name": "singles",
+          "passed": false,
+          "actual": [
+            1
+          ]
+        },
+        {
+          "name": "interleave",
+          "passed": false,
+          "actual": [
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "dups",
+          "passed": false,
+          "actual": [
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EX-23",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "wrong comparison anchor (result[0])",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": []
+        },
+        {
+          "name": "single",
+          "passed": true,
+          "actual": [
+            5
+          ]
+        },
+        {
+          "name": "runs",
+          "passed": false,
+          "actual": [
+            1,
+            2,
+            2,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "non_consecutive_dups",
+          "passed": false,
+          "actual": [
+            1,
+            2,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EX-24",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "set() collapses duplicates -> IndexError on [5,5]",
+      "case_results": [
+        {
+          "name": "two",
+          "passed": true,
+          "actual": 1
+        },
+        {
+          "name": "all_equal",
+          "passed": false,
+          "actual": null
+        },
+        {
+          "name": "mixed",
+          "passed": true,
+          "actual": 3
+        },
+        {
+          "name": "dup_max",
+          "passed": true,
+          "actual": 2
+        },
+        {
+          "name": "four",
+          "passed": true,
+          "actual": 3
+        }
+      ]
+    },
+    {
+      "id": "EX-25",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "words.reverse() result discarded (None)",
+      "case_results": [
+        {
+          "name": "two_words",
+          "passed": false,
+          "actual": null
+        },
+        {
+          "name": "spaces",
+          "passed": false,
+          "actual": null
+        },
+        {
+          "name": "single",
+          "passed": false,
+          "actual": null
+        },
+        {
+          "name": "empty",
+          "passed": false,
+          "actual": null
+        }
+      ]
+    },
+    {
+      "id": "EX-26",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "min/max inverted",
+      "case_results": [
+        {
+          "name": "inside",
+          "passed": false,
+          "actual": 0
+        },
+        {
+          "name": "above",
+          "passed": false,
+          "actual": 0
+        },
+        {
+          "name": "below",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "at_bounds",
+          "passed": false,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "id": "EX-27",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "parity test inverted (x % 2 truthy = odd)",
+      "case_results": [
+        {
+          "name": "empty",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "no_evens",
+          "passed": false,
+          "actual": 4
+        },
+        {
+          "name": "mixed",
+          "passed": false,
+          "actual": 5
+        },
+        {
+          "name": "negative_even",
+          "passed": false,
+          "actual": 0
+        }
+      ]
+    },
+    {
+      "id": "EX-28",
+      "kind": "buggy",
+      "expected_verdict": "buggy",
+      "runner_agreed": true,
+      "note": "parsed sign never multiplied in",
+      "case_results": [
+        {
+          "name": "positive",
+          "passed": true,
+          "actual": 42
+        },
+        {
+          "name": "negative",
+          "passed": false,
+          "actual": 7
+        },
+        {
+          "name": "zero",
+          "passed": true,
+          "actual": 0
+        },
+        {
+          "name": "plus",
+          "passed": true,
+          "actual": 9
+        }
+      ]
+    }
+  ],
+  "setup": "Runner = test_engine.evaluate_submission (production path used by /test/evaluate), with the frozen CASE_TIME_LIMIT_S guard active. Verdicts hand-verified before any run."
+}
