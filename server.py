@@ -165,6 +165,14 @@ class HesitationEvidenceRequest(BaseModel):
     db_path: Optional[str] = None
 
 
+@app.post("/shutdown")
+def shutdown_server() -> dict[str, Any]:
+    """Request a graceful shutdown of the backend (used by the Electron shell)."""
+    import threading
+    threading.Thread(target=lambda: os._exit(0), daemon=True).start()
+    return {"status": "shutting_down"}
+
+
 @app.get("/health")
 def health_check() -> dict[str, Any]:
     """Health check endpoint polled by Electron shell during startup."""

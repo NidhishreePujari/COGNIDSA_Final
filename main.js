@@ -32,7 +32,23 @@ function getDbPath() {
   return path.join(userDataDir, 'clm.db');
 }
 
+function getPidFilePath() {
+  try { return path.join(app.getPath('userData'), 'server.pid'); }
+  catch (_) { return path.join(__dirname, 'server.pid'); }
+}
+
 function freePortIfOccupied(port) {
+  const pidFile = getPidFilePath();
+  try {
+    if (fs.existsSync(pidFile)) {
+      const oldPid = parseInt(fs.readFileSync(pidFile, 'utf8').trim(), 10);
+      if (oldPid > 0) {
+        if (process.platform === 'win32') execSync(`taskkill /pid ${oldPid} /F /T`, { stdio: 'ignore' });
+        else execSync(`kill -9 ${oldPid}`, { stdio: 'ignore' });
+      }
+      fs.unlinkSync(pidFile);
+    }
+  } catch (e) {}
   if (process.platform === 'win32') {
     try {
       const output = execSync(`netstat -ano | findstr :${port}`).toString();
@@ -49,6 +65,20 @@ function freePortIfOccupied(port) {
       }
     } catch (e) {
       // Port is free or netstat found no listening sockets
+    }
+  } else {
+    try {
+      const output = execSync(`lsof -ti:${port}`).toString().trim();
+      if (output) {
+        for (const pid of output.split('\n')) {
+          if (pid && parseInt(pid, 10) > 0) {
+            console.log(`Freeing occupied port ${port} by terminating old PID ${pid}...`);
+            execSync(`kill -9 ${pid}`, { stdio: 'ignore' });
+          }
+        }
+      }
+    } catch (e) {
+      // Port is free
     }
   }
 }
@@ -125,6 +155,7 @@ function startPythonServer() {
     }
   }
 
+  try { fs.writeFileSync(getPidFilePath(), String(pythonProcess.pid)); } catch (e) {}
   pythonProcess.on('error', (err) => {
     console.error(`[Python Server Process Error]:`, err.message);
   });
@@ -295,19 +326,20 @@ ipcMain.handle('quiz-state', async (event, { learnerId, concept, suiteId }) => {
   return makeHttpRequest(`/quiz/state?${params}`, 'GET', null, 30000);
 });
 
+process.on('SIGINT', () => { cleanupSubprocess(); process.exit(0); });
+process.on('SIGTERM', () => { cleanupSubprocess(); process.exit(0); });
+if (process.platform === 'win32') process.on('SIGBREAK', () => { cleanupSubprocess(); process.exit(0); });
+
 app.whenReady().then(async () => {
-  const alreadyRunning = await isServerAlreadyRunning(1000);
-  if (alreadyRunning) {
-    console.log('[CogniDSA] Python server is already active on port 8765. Connecting directly.');
-  } else {
-    console.log('[CogniDSA] No active server detected. Spawning Python backend process...');
-    startPythonServer();
-    try {
-      await checkServerHealth();
-      console.log('[CogniDSA] Background Python server is healthy and ready.');
-    } catch (err) {
-      console.warn('[CogniDSA] Server health check note:', err.message);
-    }
+  console.log('[CogniDSA] Reclaiming port and spawning fresh Python backend...');
+  freePortIfOccupied(SERVER_PORT);
+  startPythonServer();
+  try {
+    await checkServerHealth();
+    console.log('[CogniDSA] Background Python server is healthy and ready.');
+  } catch (err) {
+    console.warn('[CogniDSA] Server health check note:', err.message);
+    cleanupSubprocess();
   }
 
   createWindow();
@@ -319,6 +351,17 @@ app.whenReady().then(async () => {
 });
 
 function cleanupSubprocess() {
+  const pidFile = getPidFilePath();
+  try {
+    if (fs.existsSync(pidFile)) {
+      const oldPid = parseInt(fs.readFileSync(pidFile, 'utf8').trim(), 10);
+      if (oldPid > 0) {
+        if (process.platform === 'win32') execSync(`taskkill /pid ${oldPid} /F /T`, { stdio: 'ignore' });
+        else execSync(`kill -9 ${oldPid}`, { stdio: 'ignore' });
+      }
+      fs.unlinkSync(pidFile);
+    }
+  } catch (e) {}
   if (pythonProcess && pythonProcess.pid) {
     console.log(`Terminating spawned Python server process (PID ${pythonProcess.pid}) cleanly...`);
     if (process.platform === 'win32') {
