@@ -8,6 +8,13 @@ Supports high-speed Groq-hosted models (e.g. Llama 3.3 70B / 3.1 8B) for ultra-l
 latency step-wise responses.
 """
 
+import sys as _sys
+try:
+    _sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    _sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
+
 import json
 import time
 from typing import Any, Optional
@@ -308,8 +315,11 @@ CANONICAL MISCONCEPTION TAXONOMY:
 - REC-02: Improper return value propagation in recursive calls (forgetting return on recursive step).
 - REC-03: Assuming stack frames share local state across recursive levels.
 - REC-04: Assuming recursive branches execute concurrently/in parallel.
-- SORT-01: Direct assignment overwrite instead of variable swap (losing overwritten element).
-- SORT-02: Premature termination assumption (assuming array is sorted before outer passes complete).
+- SORT-01: Off-by-one in partition boundary (Hoare/Lomuto) - inclusive vs exclusive pointer bounds causing overlap or failing to step past the pivot.
+- SORT-02: Overwrite vs swap - direct assignment destroying an element instead of swapping/shifting (duplicate values, lost elements).
+- SORT-03: Redundant inner/outer loop boundary traversal - re-scanning already-sorted regions, failing to shrink inner loop bounds.
+- SORT-04: Out-of-place vs in-place merge instability - merging sorted segments in place without a buffer, wrong offsets, dropped tail.
+- SORT-05: Pivot element overwrite during partition - referencing arr[pivot_idx] after the pivot moved, stale/moved pivot.
 - COMP-01: Asymptotic complexity overestimation (e.g. assuming single loop or binary search is O(N^2)).
 - NONE: The question is conceptually sound, asking for standard explanation, syntax clarification, or has no conceptual error.
 
@@ -331,7 +341,8 @@ MISCONCEPTION_DELTA GUIDELINES:
 
 RULES:
 1. Output ONLY the JSON object. No preamble, no backticks, no markdown code fence.
-2. If the question is valid or general inquiry, set "misconception_id": "NONE", "severity": "none", and "misconception_delta": 0.
+2. A question that merely asks for an explanation is NONE. But a question that asserts or presupposes an incorrect belief about the algorithm (e.g. "X happens, right?", "can I do Y?") is NOT NONE - classify the underlying misconception.
+3. If the question is valid or general inquiry, set "misconception_id": "NONE", "severity": "none", and "misconception_delta": 0.
 """
 
 CLASSIFIER_SYSTEM_PROMPT = STRUCTURED_CLASSIFIER_PROMPT
@@ -492,6 +503,13 @@ Classify into the required JSON object:"""
 
                 if sev not in VALID_SEVERITIES:
                     sev = "medium" if misc_id != "NONE" else "none"
+
+                # Severity calibration: the offline taxonomy map is the floor.
+                # If the LLM under-rates a known misconception, lift it.
+                if misc_id != "NONE" and misc_id in OFFLINE_SEVERITY_MAP:
+                    off_sev, _off_w = OFFLINE_SEVERITY_MAP[misc_id]
+                    if SEVERITY_WEIGHT_MAP.get(off_sev, 0.0) > SEVERITY_WEIGHT_MAP.get(sev, 0.0):
+                        sev = off_sev
 
                 # Double check against local regex fallback if NONE was returned
                 if misc_id == "NONE":
@@ -912,11 +930,11 @@ CANONICAL MISCONCEPTION TAXONOMY:
 - REC-02: Improper return value propagation in recursive calls.
 - REC-03: Assuming stack frames share local state across recursive levels.
 - REC-04: Assuming recursive branches execute concurrently/in parallel.
-- SORT-01: Direct assignment overwrite instead of variable swap.
-- SORT-02: Premature termination assumption.
-- SORT-03: Unstable sort ordering confusion.
-- SORT-04: Comparison-based sorting without improvement.
-- SORT-05: Partition scheme confusion.
+- SORT-01: Off-by-one in partition boundary (Hoare/Lomuto).
+- SORT-02: Overwrite vs swap.
+- SORT-03: Redundant inner/outer loop boundary traversal.
+- SORT-04: Out-of-place vs in-place merge instability.
+- SORT-05: Pivot element overwrite during partition.
 - COMP-01: Asymptotic complexity overestimation.
 - NONE: The answer is sound and shows understanding.
 
@@ -1094,6 +1112,10 @@ Grade the answer now as one JSON object."""
                 sev = str(data.get("severity", "medium")).strip().lower()
                 if sev not in VALID_SEVERITIES:
                     sev = "medium" if misc_id != "NONE" else "none"
+                if misc_id != "NONE" and misc_id in OFFLINE_SEVERITY_MAP:
+                    off_sev, _off_w = OFFLINE_SEVERITY_MAP[misc_id]
+                    if SEVERITY_WEIGHT_MAP.get(off_sev, 0.0) > SEVERITY_WEIGHT_MAP.get(sev, 0.0):
+                        sev = off_sev
                 raw_delta = data.get("misconception_delta")
                 try:
                     delta = int(round(float(raw_delta)))
@@ -1216,49 +1238,65 @@ def match_taxonomy_signatures(user_prompt: str) -> Optional[str]:
     if any(k in q_lower for k in [
         "keep calling itself", "without checking if", "no base case", "without base case",
         "infinite recursion", "maximum recursion depth", "magic termination", "run forever",
-        "why do we need a base case", "without any if"
+        "why do we need a base case", "without any if", "base case after recursive call",
+        "unreachable base case"
     ]):
         return "REC-01"
     if any(k in q_lower for k in [
         "missing return value", "base return jumps to caller", "doesn't return result up",
-        "return value propagation", "intermediate call doesn't return"
+        "return value propagation", "intermediate call doesn't return", "forgetting return",
+        "returns none", "not returning recursive result", "passive return"
     ]):
         return "REC-02"
     if any(k in q_lower for k in [
         "shared state across frames", "local variable shared globally", "stack frames share variables",
-        "overwrites parent frame variable"
+        "overwrites parent frame variable", "path not popped", "missing backtrack",
+        "shared list", "single frame illusion", "mutates shared"
     ]):
         return "REC-03"
     if any(k in q_lower for k in [
         "branches run at same time", "parallel branch execution", "recursive calls run in parallel",
-        "branches execute concurrently"
+        "branches execute concurrently", "branches merge", "parallel branch"
     ]):
         return "REC-04"
     if any(k in q_lower for k in [
-        "accumulator dropped", "backtracking forgets state", "fails to pass accumulator"
+        "accumulator dropped", "backtracking forgets state", "fails to pass accumulator",
+        "base returns 0 instead of acc", "drops accumulator", "accumulator not forwarded",
+        "returns literal instead of acc", "loses accumulated"
     ]):
         return "REC-05"
 
     # 3. Sorting Misconceptions
     if any(k in q_lower for k in [
         "arr[i] = arr[j]", "without swap", "direct assignment", "destroy elements",
-        "overwrite vs swap", "assigns directly instead of swap"
+        "overwrite vs swap", "assigns directly instead of swap", "overwrites instead of swap",
+        "shifts without holding key", "loses overwritten element"
     ]):
         return "SORT-02"
     if any(k in q_lower for k in [
-        "partition boundary off by one", "lomuto pointer boundary", "hoare partition overlap"
-    ]):
-        return "SORT-01"
-    if any(k in q_lower for k in [
-        "re-scans sorted part", "redundant loop traversal", "scans already sorted elements"
+        "already sorted after first pass", "sorted after one pass", "first pass sorts",
+        "premature termination", "assumes sorted", "stops early", "terminates early"
     ]):
         return "SORT-03"
     if any(k in q_lower for k in [
-        "out of place vs in place", "merge instability", "overwrites buffer before merge"
+        "partition boundary off by one", "lomuto pointer boundary", "hoare partition overlap",
+        "partition boundary", "off by one in partition", "inclusive exclusive partition"
+    ]):
+        return "SORT-01"
+    if any(k in q_lower for k in [
+        "re-scans sorted part", "redundant loop traversal", "scans already sorted elements",
+        "redundant inner loop", "loop boundary", "scan window", "shrinks from wrong end"
+    ]):
+        return "SORT-03"
+    if any(k in q_lower for k in [
+        "out of place vs in place", "merge instability", "overwrites buffer before merge",
+        "in-place merge", "merge corruption", "drops tail"
     ]):
         return "SORT-04"
     if any(k in q_lower for k in [
-        "pivot element overwrite", "pivot mutated during partition", "loses pivot pointer"
+        "pivot element overwrite", "pivot mutated during partition", "loses pivot pointer",
+        "pivot index gets stale", "pivot gets stale", "stale pivot", "pivot moved",
+        "wandering pivot", "pivot chase", "pivot slot", "pivot referenced after"
     ]):
         return "SORT-05"
 

@@ -1573,6 +1573,13 @@
       div.style.cssText = "margin-bottom:8px;padding:8px 10px;background:var(--paper);border-left:2px solid var(--ink);font-size:13px;line-height:1.5;";
       div.innerHTML = '<span style="font-family:var(--font-ui);font-weight:600;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);">Tutor</span><br>' + esc(reply).replace(/\n/g, "<br>");
       if (chatHistory) { chatHistory.appendChild(div); chatHistory.scrollTop = chatHistory.scrollHeight; }
+      if (r && r.misconception_id) {
+        const down = (r.misconception_delta || 0) < 0;
+        const badge = document.createElement("div");
+        badge.style.cssText = "margin:4px 0 8px;padding:4px 8px;font-size:11px;border-left:2px solid " + (down ? "var(--ok)" : "var(--danger)") + ";background:var(--paper);";
+        badge.innerHTML = '<strong>' + esc(r.misconception_id) + '</strong> ' + (down ? "weakened" : "surfaced") + ' by ' + Math.abs(r.misconception_delta || 0) + '%';
+        if (chatHistory) chatHistory.appendChild(badge);
+      }
       if (r && r.clm_state && window.parent && typeof window.parent.onChatCLMUpdated === "function") {
         window.parent.onChatCLMUpdated(r.clm_state);
       }

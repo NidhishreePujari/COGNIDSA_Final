@@ -355,7 +355,9 @@ def test_classifier_defaults_delta_from_severity_when_missing():
         )
 
     assert result["misconception_id"] == "REC-01"
-    assert result["misconception_delta"] == 28
+    # REC-01 is rated "very_high" in taxonomy (infinite recursion),
+    # so the severity floor lifts "high" -> "very_high" (magnitude 35).
+    assert result["misconception_delta"] == 35
 
 
 def test_classifier_sound_question_has_zero_delta():
