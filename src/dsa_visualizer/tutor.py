@@ -941,6 +941,7 @@ def generate_theory_quiz(
     test_summary: Optional[str],
     tracked_misconceptions: list[dict[str, Any]],
     concept_summary: Optional[str] = None,
+    target_misconception_id: Optional[str] = None,
 ) -> dict[str, Any]:
     """Generate a 3-question theory quiz (mcq + msq + interview) via the LLM.
 
@@ -974,6 +975,9 @@ The learner's submitted code from the coding test:
 ```
 
 Coding-test outcome: {test_summary or 'unknown'}
+
+Target misconception detected by the coding test (focus quiz questions here):
+{ (target_misconception_id or 'NONE — probe the concept fundamentals') }
 
 Currently tracked misconceptions for this learner:
 {chr(10).join(misco_lines)}

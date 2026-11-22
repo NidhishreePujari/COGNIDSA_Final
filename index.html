@@ -902,6 +902,7 @@
           <span class="eyebrow" id="entryFunctionLabel">Solution</span>
           <span class="run-wrap">
             <button id="btnTestRun" class="mini-btn accent" disabled>▶ Run tests</button>
+            <button id="btnTakeQuiz" class="mini-btn" disabled title="Run a test first">Take theory quiz</button>
             <span class="hint">Ctrl+Enter</span>
           </span>
         </div>
@@ -1254,6 +1255,18 @@
     btnTakeTest.style.display = "inline-flex";
     btnTakeTest.disabled = true;
     btnTakeTest.title = "Finish the visualization first";
+
+    // Fallback: if the viz-complete postMessage is missed (e.g. opaque
+    // file:// origins), still unlock the Test button shortly after load.
+    setTimeout(() => {
+      if (!vizComplete) {
+        vizComplete = true;
+        btnTakeTest.disabled = false;
+        btnTakeTest.title = "Open the coding test";
+      }
+    }, 8000);
+
+    if (btnTakeQuiz) { btnTakeQuiz.disabled = true; btnTakeQuiz.title = "Run a test first"; }
   }
 
   function leaveWorkspace() {
@@ -1290,6 +1303,7 @@
   const attemptDots = document.getElementById("attemptDots");
   const attemptLabel = document.getElementById("attemptLabel");
   const btnTestRun = document.getElementById("btnTestRun");
+  const btnTakeQuiz = document.getElementById("btnTakeQuiz");
   const entryFunctionLabel = document.getElementById("entryFunctionLabel");
   const monacoHost = document.getElementById("monacoHost");
 
@@ -1688,6 +1702,17 @@
       setTestVerdict(res);
       updateAttempts();
 
+      // Carry the detected misconception into the theory quiz so questions
+      // and grading target the actual weakness, not a generic concept probe.
+      if (testSession) {
+        testSession.last_misconception_id = res.misconception_id || null;
+        testSession.last_misconception_delta = res.misconception_delta;
+      }
+      if (btnTakeQuiz) {
+        btnTakeQuiz.disabled = false;
+        btnTakeQuiz.title = "Open the theory quiz";
+      }
+
       const allPassed = res.all_passed;
       const scored = res.status === "scored";
       const failedN = res.results.filter(r => !r.passed).length;
@@ -1723,6 +1748,7 @@
 
   btnTakeTest.addEventListener("click", openTestWorkspace);
   btnTestRun.addEventListener("click", runTestSubmission);
+  if (btnTakeQuiz) btnTakeQuiz.addEventListener("click", openQuizWorkspace);
 
   // ------------------------------ Theory quiz phase ------------------------------
   function setQuizStatus(text, kind) {
@@ -1779,6 +1805,7 @@
         problem: problem,
         suite_id: testSession ? testSession.suite_id : null,
         code: getEditorValue(),
+        target_misconception_id: testSession ? (testSession.last_misconception_id || null) : null,
       });
       quizData = quiz;
       quizHeading.textContent = "Theory check";

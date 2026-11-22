@@ -733,6 +733,15 @@ def evaluate_test_submission(request: TestEvaluateRequest) -> dict[str, Any]:
         severity = diagnosis.get("severity") or ("low" if all_passed else "medium")
         severity_weight = diagnosis.get("severity_weight")
 
+        # Ensure a non-null misconception_id on failure so the downstream quiz
+        # can target the weakness instead of falling back to generic probing.
+        if not misconception_id and not all_passed:
+            strongest_id, _ = strongest(
+                (get_learner_concept(request.learner_id, request.concept, db_path=target_db) or {}).get("misconception_scores") or {}
+            )
+            if strongest_id:
+                misconception_id = strongest_id
+
         applied_delta = 0
         clm_state = None
         if scored:
@@ -844,6 +853,7 @@ class QuizGenerateRequest(BaseModel):
     suite_id: Optional[str] = None
     code: Optional[str] = None
     db_path: Optional[str] = None
+    target_misconception_id: Optional[str] = None
 
 
 class QuizSubmitRequest(BaseModel):
@@ -983,6 +993,7 @@ def generate_quiz(request: QuizGenerateRequest) -> dict[str, Any]:
             test_summary=test_summary,
             tracked_misconceptions=tracked,
             concept_summary=summary_text,
+            target_misconception_id=request.target_misconception_id,
         )
     except Exception as exc:
         import traceback
