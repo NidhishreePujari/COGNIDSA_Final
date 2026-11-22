@@ -161,15 +161,20 @@ class TestClassifyIsDsa:
 class TestGuardrailNode:
     def test_node_rejects_with_shared_reason(self, monkeypatch):
         from dsa_visualizer.nodes import guardrail_node
-        monkeypatch.setattr(guardrail, "classify_is_dsa", lambda p: False)
-        monkeypatch.setattr("dsa_visualizer.nodes.classify_is_dsa", lambda p: False)
+        monkeypatch.setattr(
+            "dsa_visualizer.nodes.classify_request",
+            lambda p, c=None: {"is_dsa": False, "best_concept": None, "match": True, "reason": ""},
+        )
         out = guardrail_node({"problem": "What is the weather today?"})
         assert out["rejected"] is True
         assert "Only DSA problems are allowed" in out["rejection_reason"]
 
     def test_node_allows_dsa(self, monkeypatch):
         from dsa_visualizer.nodes import guardrail_node
-        monkeypatch.setattr("dsa_visualizer.nodes.classify_is_dsa", lambda p: True)
+        monkeypatch.setattr(
+            "dsa_visualizer.nodes.classify_request",
+            lambda p, c=None: {"is_dsa": True, "best_concept": None, "match": True, "reason": ""},
+        )
         out = guardrail_node({"problem": "sort an array of 0s 1s 2s"})
         assert out["rejected"] is False
 

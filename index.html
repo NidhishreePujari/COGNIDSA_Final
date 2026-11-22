@@ -1121,7 +1121,7 @@
       <div class="concept-card">
         <div class="concept-top">
           <span class="concept-name">${c.concept}</span>
-          <span class="badge ${sev}">${sev} mss</span>
+          <span class="badge ${sev}" title="MSS band: aggregate evidence severity (Misconception Severity Score). A misconception's own severity is separate.">MSS band: ${sev}</span>
         </div>
         <div class="concept-row"><span>Mastery</span><strong style="color:var(--ink);">${mastery}%</strong></div>
         <div class="progress-bg"><div class="progress-fill" style="width:${mastery}%;background:${mastery >= 70 ? "var(--ok)" : mastery >= 40 ? "var(--signal)" : "var(--danger)"};"></div></div>
@@ -1201,7 +1201,7 @@
           <div class="concept-card">
             <div class="concept-top">
               <span class="concept-name">${c.concept}</span>
-              <span class="badge ${sev}">${sev} mss</span>
+              <span class="badge ${sev}" title="MSS band: aggregate evidence severity (Misconception Severity Score). A misconception's own severity is separate.">MSS band: ${sev}</span>
             </div>
             <div class="concept-row"><span>Mastery</span><strong style="color:var(--ink);">${mastery}%</strong></div>
             <div class="concept-row"><span>Confidence</span><strong style="color:var(--ink);">${conf}%</strong></div>

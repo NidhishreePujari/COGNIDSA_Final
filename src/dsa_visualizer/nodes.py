@@ -20,8 +20,7 @@ from dsa_visualizer.config import settings
 from dsa_visualizer.explainer import explain_steps
 from dsa_visualizer.guardrail import (
     DSA_ONLY_REJECTION_REASON,
-    classify_concept_match,
-    classify_is_dsa,
+    classify_request,
     concept_rejection_reason,
 )
 from dsa_visualizer.llm import LLMUnavailableError, ask_llm
@@ -72,23 +71,25 @@ def guardrail_node(state: WorkflowState) -> dict:
             "rejected": True,
             "rejection_reason": "Empty problem statement - nothing to visualize.",
         }
-    if not classify_is_dsa(problem):
+
+    # One LLM call answers both gates: is this DSA, and does it match the
+    # selected concept? (Previously two sequential calls.)
+    concept = (state.get("concept") or "").strip()
+    verdict = classify_request(problem, concept or None)
+
+    if not verdict.get("is_dsa", True):
         return {
             "rejected": True,
             "rejection_reason": DSA_ONLY_REJECTION_REASON,
         }
 
-    # Gate 2 (after the DSA gate): the problem must actually be solvable with
-    # the concept the learner selected — otherwise the visualization would
-    # silently teach the wrong technique.
-    concept = (state.get("concept") or "").strip()
-    if concept:
-        print(f"[0/5] Checking the problem matches the selected concept '{concept}' ...", flush=True)
-        verdict = classify_concept_match(problem, concept)
-        if not verdict.get("match", True):
-            reason = concept_rejection_reason(concept, verdict.get("best_concept"))
-            print(f"[0/5] Concept gate rejected: {reason}", flush=True)
-            return {"rejected": True, "rejection_reason": reason}
+    # Gate 2: the problem must actually be solvable with the concept the
+    # learner selected — otherwise the visualization would silently teach the
+    # wrong technique.
+    if concept and not verdict.get("match", True):
+        reason = concept_rejection_reason(concept, verdict.get("best_concept"))
+        print(f"[0/5] Concept gate rejected: {reason}", flush=True)
+        return {"rejected": True, "rejection_reason": reason}
     return {"rejected": False, "rejection_reason": ""}
 
 

@@ -137,20 +137,12 @@ class TestConceptRejectionReason:
 
 
 class TestGuardrailNodeConceptGate:
-    def _patch_dsa_ok(self, monkeypatch):
-        import dsa_visualizer.nodes as nodes
-        monkeypatch.setattr(nodes, "classify_is_dsa", lambda p: True)
-        monkeypatch.setattr(
-            nodes, "classify_concept_match",
-            lambda p, c: {"match": False, "best_concept": "sorting", "reason": ""},
-        )
-        monkeypatch.setattr(
-            nodes, "concept_rejection_reason", guardrail.concept_rejection_reason
-        )
-        return nodes
-
     def test_mismatch_rejected_with_right_concept_in_reason(self, monkeypatch):
-        nodes = self._patch_dsa_ok(monkeypatch)
+        import dsa_visualizer.nodes as nodes
+        monkeypatch.setattr(
+            nodes, "classify_request",
+            lambda p, c=None: {"is_dsa": True, "best_concept": "sorting", "match": False, "reason": ""},
+        )
         out = nodes.guardrail_node(
             {"problem": "sort [3,1,2] in place", "concept": "recursion"}
         )
@@ -159,33 +151,32 @@ class TestGuardrailNodeConceptGate:
 
     def test_matching_concept_allowed(self, monkeypatch):
         import dsa_visualizer.nodes as nodes
-        monkeypatch.setattr(nodes, "classify_is_dsa", lambda p: True)
         monkeypatch.setattr(
-            nodes, "classify_concept_match",
-            lambda p, c: {"match": True, "best_concept": None, "reason": ""},
+            nodes, "classify_request",
+            lambda p, c=None: {"is_dsa": True, "best_concept": None, "match": True, "reason": ""},
         )
         out = nodes.guardrail_node({"problem": "sort [3,1,2]", "concept": "sorting"})
         assert out["rejected"] is False
 
-    def test_gate2_skipped_when_no_concept_given(self, monkeypatch):
+    def test_single_call_with_no_concept_still_checks_dsa(self, monkeypatch):
         import dsa_visualizer.nodes as nodes
-        monkeypatch.setattr(nodes, "classify_is_dsa", lambda p: True)
+        seen = {}
 
-        def boom(p, c):
-            raise AssertionError("gate 2 must not run without a concept")
+        def fake(p, c=None):
+            seen["concept"] = c
+            return {"is_dsa": True, "best_concept": None, "match": True, "reason": ""}
 
-        monkeypatch.setattr(nodes, "classify_concept_match", boom)
+        monkeypatch.setattr(nodes, "classify_request", fake)
         out = nodes.guardrail_node({"problem": "sort [3,1,2]"})
         assert out["rejected"] is False
+        assert seen["concept"] is None
 
     def test_dsa_gate_still_runs_first(self, monkeypatch):
         import dsa_visualizer.nodes as nodes
-        monkeypatch.setattr(nodes, "classify_is_dsa", lambda p: False)
-
-        def boom(p, c):
-            raise AssertionError("gate 2 must not run when gate 1 rejects")
-
-        monkeypatch.setattr(nodes, "classify_concept_match", boom)
+        monkeypatch.setattr(
+            nodes, "classify_request",
+            lambda p, c=None: {"is_dsa": False, "best_concept": None, "match": True, "reason": ""},
+        )
         out = nodes.guardrail_node(
             {"problem": "What is the weather?", "concept": "sorting"}
         )

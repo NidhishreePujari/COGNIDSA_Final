@@ -18,21 +18,23 @@ DEFAULT_DB_PATH = "clm.db"
 VALID_CONCEPTS = {
     "recursion",
     "sorting",
-    "arrays_two_pointer",
-    "arrays/two-pointer"
+    "arrays_two_pointer"
 }
 
 VALID_SEVERITIES = {"low", "moderate", "high"}
 
 
 # Legacy/alternate spellings that should not crash the pipeline: they are
-# folded onto the canonical concept the UI's dropdown uses. The slash form
-# stays valid because older DB rows were stored under it.
+# folded onto the canonical concept the UI's dropdown uses. The slash form is
+# an ALIAS only (never a second valid key) so one learner cannot accumulate
+# two rows of mastery/misconceptions for the same concept.
 _CONCEPT_ALIASES = {
     "arrays": "arrays_two_pointer",
     "array": "arrays_two_pointer",
     "two-pointer": "arrays_two_pointer",
     "two pointer": "arrays_two_pointer",
+    "arrays/two-pointer": "arrays_two_pointer",
+    "arrays / two-pointer": "arrays_two_pointer",
 }
 
 
@@ -52,6 +54,21 @@ def normalize_concept(concept: str) -> str:
         if valid.lower() == key:
             return valid
     return concept.strip()
+
+
+def canonical_concept(concept: str) -> str:
+    """Normalize and validate a concept key in one step.
+
+    Raises ``ValueError`` for anything that is not one of the supported
+    concepts, so API callers can turn it into a 400 instead of silently
+    writing CLM/evidence rows under an unknown key.
+    """
+    key = normalize_concept(concept)
+    if key not in VALID_CONCEPTS:
+        raise ValueError(
+            f"Unknown concept '{concept}'. Allowed: {', '.join(sorted(VALID_CONCEPTS))}."
+        )
+    return key
 
 
 def get_taxonomy_misconceptions(taxonomy_path: Path | str = "taxonomy.md") -> set[str]:
@@ -123,7 +140,92 @@ def init_db(db_path: str = DEFAULT_DB_PATH) -> None:
                         "UPDATE clm_state SET misconception_scores = ? WHERE learner_id = ? AND concept = ?",
                         (json.dumps(scores, sort_keys=True), learner_id, concept),
                     )
+        _migrate_legacy_concept_keys(cursor)
         conn.commit()
+
+
+def _migrate_legacy_concept_keys(cursor) -> None:
+    """Fold the legacy ``arrays/two-pointer`` rows onto the canonical key.
+
+    Older builds stored the slash spelling as its own concept, so the same
+    learner could hold two CLM rows for one concept (split mastery, split
+    misconception scores). Collisions are merged deterministically:
+    misconception sets are unioned, strengths take the max, and the row with
+    the newer ``last_updated`` supplies mastery/severity/confidence.
+    """
+    legacy, canonical = "arrays/two-pointer", "arrays_two_pointer"
+    cursor.execute(
+        "SELECT learner_id, mastery, misconceptions, severity, confidence, "
+        "misconception_scores, last_updated FROM clm_state WHERE concept = ?",
+        (legacy,),
+    )
+    for learner_id, mastery, misc_json, severity, confidence, scores_json, updated in cursor.fetchall():
+        cursor.execute(
+            "SELECT mastery, misconceptions, severity, confidence, "
+            "misconception_scores, last_updated FROM clm_state "
+            "WHERE learner_id = ? AND concept = ?",
+            (learner_id, canonical),
+        )
+        existing = cursor.fetchone()
+        if existing is None:
+            cursor.execute(
+                "UPDATE clm_state SET concept = ? WHERE learner_id = ? AND concept = ?",
+                (canonical, learner_id, legacy),
+            )
+            continue
+
+        try:
+            legacy_miscs = json.loads(misc_json) or []
+        except (TypeError, ValueError):
+            legacy_miscs = []
+        try:
+            canonical_miscs = json.loads(existing[1]) or []
+        except (TypeError, ValueError):
+            canonical_miscs = []
+        try:
+            legacy_scores = json.loads(scores_json) or {}
+        except (TypeError, ValueError):
+            legacy_scores = {}
+        try:
+            canonical_scores = json.loads(existing[4]) or {}
+        except (TypeError, ValueError):
+            canonical_scores = {}
+
+        merged_scores = normalize_scores(canonical_scores)
+        for key, value in normalize_scores(legacy_scores).items():
+            merged_scores[key] = max(merged_scores.get(key, 0), value)
+        merged_miscs = sorted({m for m in list(canonical_miscs) + list(legacy_miscs) if m})
+
+        # ISO-8601 UTC timestamps sort lexicographically; take the newer row's
+        # scalar state.
+        if str(updated) > str(existing[5]):
+            keep_mastery, keep_sev, keep_conf, keep_updated = (
+                mastery, severity, confidence, updated,
+            )
+        else:
+            keep_mastery, keep_sev, keep_conf, keep_updated = (
+                existing[0], existing[2], existing[3], existing[5],
+            )
+
+        cursor.execute(
+            "DELETE FROM clm_state WHERE learner_id = ? AND concept = ?",
+            (learner_id, legacy),
+        )
+        cursor.execute(
+            "UPDATE clm_state SET mastery = ?, misconceptions = ?, severity = ?, "
+            "confidence = ?, misconception_scores = ?, last_updated = ? "
+            "WHERE learner_id = ? AND concept = ?",
+            (
+                keep_mastery,
+                json.dumps(merged_miscs),
+                keep_sev,
+                keep_conf,
+                json.dumps(merged_scores, sort_keys=True),
+                keep_updated,
+                learner_id,
+                canonical,
+            ),
+        )
 
 
 def _validate_inputs(
@@ -259,6 +361,7 @@ def get_learner_concept(
 ) -> Optional[dict[str, Any]]:
     """Retrieve concept state record for a given learner and concept."""
     init_db(db_path)
+    concept = normalize_concept(concept)
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
         cursor.execute("""
