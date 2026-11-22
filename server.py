@@ -31,6 +31,7 @@ if str(SRC_PATH) not in sys.path:
 
 from clm_store import (
     DEFAULT_DB_PATH,
+    canonical_concept,
     get_learner_concept,
     get_taxonomy_misconceptions,
     list_all_learners,
@@ -135,6 +136,25 @@ def get_active_db_path(override_path: Optional[str] = None) -> str:
     return os.environ.get("COGNIDSA_DB_PATH", DEFAULT_DB_PATH)
 
 
+def require_concept(concept: Optional[str], *, required: bool = False) -> Optional[str]:
+    """Normalize a concept key and reject anything the system cannot store.
+
+    Every write endpoint goes through this so a typo (or a direct API caller)
+    cannot create orphaned CLM/evidence rows under an unknown concept. Returns
+    ``None`` when no concept was supplied and ``required`` is false (callers
+    decide whether a missing selection is meaningful); raises 400 when the
+    concept is missing-but-required or not one of the supported keys.
+    """
+    if concept is None or not str(concept).strip():
+        if required:
+            raise HTTPException(status_code=400, detail="A concept is required.")
+        return None
+    try:
+        return canonical_concept(concept)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 class SessionRequest(BaseModel):
     learner_id: Optional[str] = None
     concept: Optional[str] = None
@@ -224,13 +244,14 @@ def _template_session_result(request: "SessionRequest", db_path: str) -> dict[st
     if settings.is_groq_configured or settings.is_openrouter_configured:
         from dsa_visualizer.guardrail import (
             DSA_ONLY_REJECTION_REASON,
-            classify_concept_match,
-            classify_is_dsa,
+            classify_request,
             concept_rejection_reason,
         )
         from dsa_visualizer.llm import LLMUnavailableError as _llm_err
         try:
-            if not classify_is_dsa(problem_text):
+            # One combined call: DSA check + selected-concept match.
+            verdict = classify_request(problem_text, request.concept)
+            if not verdict.get("is_dsa", True):
                 print(f"[Server /session] Guardrail rejected non-DSA input.", flush=True)
                 return {
                     "problem": problem_text,
@@ -240,21 +261,17 @@ def _template_session_result(request: "SessionRequest", db_path: str) -> dict[st
                     "code": "",
                     "adaptation_context": {},
                 }
-            # Gate 2: problem must match the selected concept, else the
-            # visualization would trace the wrong technique for the question.
-            if request.concept:
-                verdict = classify_concept_match(problem_text, request.concept)
-                if not verdict.get("match", True):
-                    reason = concept_rejection_reason(request.concept, verdict.get("best_concept"))
-                    print(f"[Server /session] Concept gate rejected: {reason}", flush=True)
-                    return {
-                        "problem": problem_text,
-                        "rejected": True,
-                        "rejection_reason": reason,
-                        "output_path": "",
-                        "code": "",
-                        "adaptation_context": {},
-                    }
+            if request.concept and not verdict.get("match", True):
+                reason = concept_rejection_reason(request.concept, verdict.get("best_concept"))
+                print(f"[Server /session] Concept gate rejected: {reason}", flush=True)
+                return {
+                    "problem": problem_text,
+                    "rejected": True,
+                    "rejection_reason": reason,
+                    "output_path": "",
+                    "code": "",
+                    "adaptation_context": {},
+                }
         except _llm_err:
             raise  # honest "LLM is off" 503 from /session
 
@@ -313,6 +330,10 @@ def create_session(request: SessionRequest) -> dict[str, Any]:
     """Execute a DSA visualization session via orchestrator.run_session()."""
     if not request.problem or not request.problem.strip():
         raise HTTPException(status_code=400, detail="Problem statement cannot be empty.")
+
+    # Reject unknown concepts deterministically (400) instead of letting the
+    # fallback template silently visualize a different concept.
+    request.concept = require_concept(request.concept)
 
     db_path = get_active_db_path(request.db_path)
 
@@ -410,6 +431,7 @@ def get_learner_concepts(learner_id: str, db_path: Optional[str] = None) -> dict
 @app.post("/evidence/chat")
 def log_chat_evidence(request: ChatEvidenceRequest) -> dict[str, Any]:
     """Log state-wise chat confusion evidence and immediately update CLM."""
+    request.concept = require_concept(request.concept, required=True)
     target_db = get_active_db_path(request.db_path)
     print(f"[Server /evidence/chat] Logging chat evidence for learner='{request.learner_id}', concept='{request.concept}', step={request.step_index}, misconception='{request.misconception_id}'", flush=True)
     try:
@@ -459,6 +481,7 @@ def log_chat_evidence(request: ChatEvidenceRequest) -> dict[str, Any]:
 @app.post("/evidence/hesitation")
 def log_hesitation_evidence(request: HesitationEvidenceRequest) -> dict[str, Any]:
     """Log visualization hesitation evidence and immediately update CLM."""
+    request.concept = require_concept(request.concept, required=True)
     target_db = get_active_db_path(request.db_path)
     print(f"[Server /evidence/hesitation] Logging hesitation for learner='{request.learner_id}', concept='{request.concept}', event='{request.event_type}', dwell={request.dwell_time_ms}ms", flush=True)
     try:
@@ -504,6 +527,7 @@ def ask_tutor_endpoint(request: TutorAskRequest) -> dict[str, Any]:
     if not request.user_prompt or not request.user_prompt.strip():
         raise HTTPException(status_code=400, detail="User prompt cannot be empty.")
 
+    request.concept = require_concept(request.concept)
     target_db = get_active_db_path(request.db_path)
     print(f"[Server /chat/ask] Received tutor query from learner='{request.learner_id}', concept='{request.concept}', step={request.step_index}: '{request.user_prompt}'", flush=True)
 
@@ -661,6 +685,7 @@ def start_test(request: TestStartRequest) -> dict[str, Any]:
         raise HTTPException(status_code=400, detail="A learner must be selected before the test.")
     if not request.concept or not request.concept.strip():
         raise HTTPException(status_code=400, detail="A concept must be selected before the test.")
+    request.concept = require_concept(request.concept, required=True)
 
     target_db = get_active_db_path(request.db_path)
     print(f"[Server /test/start] Generating test for learner='{request.learner_id}', concept='{request.concept}'", flush=True)
@@ -706,6 +731,7 @@ def evaluate_test_submission(request: TestEvaluateRequest) -> dict[str, Any]:
     if request.code is None or not request.code.strip():
         raise HTTPException(status_code=400, detail="Submitted code cannot be empty.")
 
+    request.concept = require_concept(request.concept, required=True)
     target_db = get_active_db_path(request.db_path)
     row = load_suite(request.suite_id, target_db)
     if not row:
@@ -961,13 +987,7 @@ def generate_quiz(request: QuizGenerateRequest) -> dict[str, Any]:
     # Validate the concept BEFORE creating anything: a quiz created under an
     # unknown concept cannot update the cognitive model at submit time and
     # would crash /quiz/submit with a raw 500.
-    from clm_store import VALID_CONCEPTS, normalize_concept
-    request.concept = normalize_concept(request.concept)
-    if request.concept not in VALID_CONCEPTS:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Unknown concept '{request.concept}'. Allowed: {', '.join(sorted(VALID_CONCEPTS))}.",
-        )
+    request.concept = require_concept(request.concept, required=True)
 
     target_db = get_active_db_path(request.db_path)
     init_quiz_db(target_db)
@@ -1098,6 +1118,7 @@ def quiz_state(
     """Return the latest quiz status for (learner, concept[, suite])."""
     if not learner_id or not concept:
         return {"status": "absent", "quiz_id": None}
+    concept = require_concept(concept) or concept
     target_db = get_active_db_path(db_path)
     init_quiz_db(target_db)
     overview = quiz_state_for_learner(learner_id, concept, db_path=target_db, suite_id=suite_id)
@@ -1135,8 +1156,7 @@ def quiz_state(
 @app.post("/quiz/submit")
 def submit_quiz(request: QuizSubmitRequest) -> dict[str, Any]:
     """Grade a quiz submission once, apply deltas exactly once, update the CLM."""
-    from clm_store import normalize_concept
-    request.concept = normalize_concept(request.concept)
+    request.concept = require_concept(request.concept, required=True)
     target_db = get_active_db_path(request.db_path)
     init_quiz_db(target_db)
     row = load_quiz(request.quiz_id, db_path=target_db)

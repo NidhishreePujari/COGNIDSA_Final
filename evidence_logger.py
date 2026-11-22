@@ -14,6 +14,7 @@ from typing import Any, Optional
 from clm_store import (
     DEFAULT_DB_PATH,
     get_learner_concept,
+    normalize_concept,
     upsert_learner_concept
 )
 from misconception_math import (
@@ -23,7 +24,56 @@ from misconception_math import (
     normalize_scores,
     severity_magnitude,
 )
-from mss_engine import compute_mss, severity_band
+from mss_engine import (
+    compute_mss,
+    normalize_signal,
+    severity_band_hysteresis,
+)
+
+
+# Recency decay: evidence loses half its weight every 7 days, so an old
+# failure cannot pin a learner at a high MSS band forever.
+DECAY_HALF_LIFE_DAYS = 7.0
+
+
+def decay_weight(
+    timestamp: Optional[str],
+    now: Optional[datetime] = None,
+    half_life_days: float = DECAY_HALF_LIFE_DAYS,
+) -> float:
+    """Return a 0..1 recency weight for an evidence timestamp.
+
+    Unknown/naive timestamps fall back to 1.0 (treat as fresh) so malformed
+    rows can never silently disappear from the MSS.
+    """
+    if not timestamp:
+        return 1.0
+    try:
+        ts = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return 1.0
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=timezone.utc)
+    now = now or datetime.now(timezone.utc)
+    age_days = max(0.0, (now - ts).total_seconds() / 86400.0)
+    if half_life_days <= 0:
+        return 1.0
+    return float(0.5 ** (age_days / half_life_days))
+
+
+def _raw_signal(evidence_type: str, raw_value: float) -> float:
+    """Normalize one aggregate the same way ``compute_mss`` does.
+
+    ``compute_mss`` treats a value in ``[0, 1]`` as an already-normalized
+    signal and larger values as raw counts. Applying that rule BEFORE decay
+    keeps the fresh-evidence result identical to the pre-decay behaviour while
+    making the decay itself monotonic (decaying a normalized signal cannot
+    flip it back into the "raw count" branch).
+    """
+    value = float(raw_value)
+    if 0.0 <= value <= 1.0:
+        return value
+    return normalize_signal(evidence_type, value)
 
 
 def init_evidence_db(db_path: str = DEFAULT_DB_PATH) -> None:
@@ -53,6 +103,12 @@ def init_evidence_db(db_path: str = DEFAULT_DB_PATH) -> None:
             cursor.execute(
                 "ALTER TABLE evidence_events ADD COLUMN score_applied INTEGER DEFAULT 0"
             )
+        # Fold the legacy slash spelling so evidence and CLM rows agree on one
+        # canonical concept key.
+        cursor.execute(
+            "UPDATE evidence_events SET concept = 'arrays_two_pointer' "
+            "WHERE concept = 'arrays/two-pointer'"
+        )
         conn.commit()
 
 
@@ -69,6 +125,7 @@ def _log_event(
 ) -> int:
     """Internal helper to write an evidence row to the evidence_events table."""
     init_evidence_db(db_path)
+    concept = normalize_concept(concept)
     if not timestamp:
         timestamp = datetime.now(timezone.utc).isoformat()
 
@@ -406,6 +463,7 @@ def resolve_chat_confusions(
     Returns the number of evidence rows updated.
     """
     init_evidence_db(db_path)
+    concept = normalize_concept(concept)
 
     # Read the rows that are about to be resolved, so their pending detection
     # increases can be reflected before the resolution decrease is applied.
@@ -501,6 +559,7 @@ def get_recent_evidence(
 ) -> list[dict[str, Any]]:
     """Retrieve recent evidence events for a learner and concept."""
     init_evidence_db(db_path)
+    concept = normalize_concept(concept)
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
         cursor.execute("""
@@ -536,6 +595,7 @@ def get_unapplied_evidence(
 ) -> list[dict[str, Any]]:
     """Return evidence rows whose misconception-strength delta has not been applied."""
     init_evidence_db(db_path)
+    concept = normalize_concept(concept)
     with sqlite3.connect(db_path) as conn:
         cursor = conn.cursor()
         cursor.execute("""
@@ -586,6 +646,7 @@ def update_clm_from_evidence(
     db_path: str = DEFAULT_DB_PATH
 ) -> Optional[dict[str, Any]]:
     """Pull recent evidence rows, compute new MSS & severity, and update CLM record."""
+    concept = normalize_concept(concept)
     events = get_recent_evidence(learner_id, concept, limit=30, db_path=db_path)
     if not events:
         return get_learner_concept(learner_id, concept, db_path=db_path)
@@ -602,28 +663,69 @@ def update_clm_from_evidence(
         if e["payload"].get("all_passed") is False
     ]
 
-    # Compute raw counts / max values for signals
-    max_retries = max([e["payload"].get("retry_count", 1) for e in code_errors], default=0)
-    quiz_count = len(quiz_errors) + len(failed_tests)
+    # Retrieve current CLM state (scores) or start empty. Fetched before the
+    # band so hysteresis can compare against the previous band.
+    existing = get_learner_concept(learner_id, concept, db_path=db_path)
+
+    # Recency-weighted signals: older evidence counts for less (half-life
+    # DECAY_HALF_LIFE_DAYS), so the band can recover as the learner improves.
+    # Each raw aggregate is normalized first, then multiplied by its decay
+    # weight, so decay can never jump a value across compute_mss's
+    # normalized/raw boundary.
+    now = datetime.now(timezone.utc)
+    code_signal = max(
+        (
+            _raw_signal("code_error", e["payload"].get("retry_count", 1))
+            * decay_weight(e.get("timestamp"), now)
+            for e in code_errors
+        ),
+        default=0.0,
+    )
+    quiz_signal = min(
+        1.0,
+        sum(
+            _raw_signal("quiz_error", 1.0) * decay_weight(e.get("timestamp"), now)
+            for e in quiz_errors + failed_tests
+        ),
+    )
     if chat_confusions:
-        weighted_chat = sum(float(e["payload"].get("severity_weight", 0.6)) for e in chat_confusions)
-        chat_count = max(0.5, weighted_chat)
+        # A single unresolved confusion always registers (legacy 0.5 floor).
+        total_weight = sum(
+            float(e["payload"].get("severity_weight", 0.6)) for e in chat_confusions
+        )
+        chat_raw = max(0.5, total_weight)
+        # Scale by the weight-weighted mean decay of the unresolved confusions.
+        mean_decay = (
+            sum(
+                float(e["payload"].get("severity_weight", 0.6))
+                * decay_weight(e.get("timestamp"), now)
+                for e in chat_confusions
+            )
+            / total_weight
+        ) if total_weight else 0.0
+        chat_signal = min(1.0, _raw_signal("chat_confusion", chat_raw) * mean_decay)
     else:
-        chat_count = 0.0
-    max_dwell = max([e["payload"].get("dwell_time_ms", 0) for e in viz_hesitations], default=0)
+        chat_signal = 0.0
+    viz_signal = max(
+        (
+            _raw_signal("viz_hesitation", e["payload"].get("dwell_time_ms", 0))
+            * decay_weight(e.get("timestamp"), now)
+            for e in viz_hesitations
+        ),
+        default=0.0,
+    )
 
     aggregated_evidence = {
-        "code_error": float(max_retries),
-        "quiz_error": float(quiz_count),
-        "chat_confusion": float(chat_count),
-        "viz_hesitation": float(max_dwell)
+        "code_error": float(code_signal),
+        "quiz_error": float(quiz_signal),
+        "chat_confusion": float(chat_signal),
+        "viz_hesitation": float(viz_signal)
     }
 
     mss = compute_mss(aggregated_evidence)
-    new_severity = severity_band(mss)
-
-    # Retrieve current CLM state (scores) or start empty
-    existing = get_learner_concept(learner_id, concept, db_path=db_path)
+    new_severity = severity_band_hysteresis(
+        mss, existing["severity"] if existing else None
+    )
     scores = normalize_scores(existing.get("misconception_scores")) if existing else {}
     current_mastery = existing["mastery"] if existing else 0.75
 

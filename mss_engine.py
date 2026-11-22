@@ -113,6 +113,36 @@ def severity_band(mss: float) -> str:
         return "high"
 
 
+# Hysteresis thresholds: a band must clear a slightly higher bar to move UP
+# and a slightly lower bar to move DOWN, so one extra event cannot make the
+# badge flicker between bands.
+HYSTERESIS_UP = {"low": 0.36, "moderate": 0.70}
+HYSTERESIS_DOWN = {"moderate": 0.30, "high": 0.64}
+
+_BAND_ORDER = {"low": 0, "moderate": 1, "high": 2}
+
+
+def severity_band_hysteresis(mss: float, previous_band: Optional[str] = None) -> str:
+    """Band the MSS, but resist small swings around the boundaries.
+
+    Falls back to plain :func:`severity_band` when there is no previous band
+    or the previous value is unknown.
+    """
+    band = severity_band(mss)
+    prev = (previous_band or "").strip().lower()
+    if prev not in _BAND_ORDER:
+        return band
+    mss_clamped = max(0.0, min(1.0, float(mss)))
+
+    if _BAND_ORDER[band] > _BAND_ORDER[prev]:
+        threshold = HYSTERESIS_UP[prev]
+        return band if mss_clamped >= threshold else prev
+    if _BAND_ORDER[band] < _BAND_ORDER[prev]:
+        threshold = HYSTERESIS_DOWN[prev]
+        return band if mss_clamped < threshold else prev
+    return band
+
+
 def calculate_recency(last_updated_str: str) -> float:
     """Calculate recency factor e^(-lambda * t_days) for a concept based on last_updated timestamp.
 

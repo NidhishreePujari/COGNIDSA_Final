@@ -556,7 +556,7 @@ class TestNormalizeConcept:
         ("Two Pointer", "arrays_two_pointer"),
         ("Recursion", "recursion"),
         ("SORTING", "sorting"),
-        ("arrays/two-pointer", "arrays/two-pointer"),  # legacy DB key stays valid
+        ("arrays/two-pointer", "arrays_two_pointer"),  # legacy spelling folds to canonical
         ("arrays_two_pointer", "arrays_two_pointer"),  # already canonical
     ])
     def test_known_inputs(self, raw, expected):
