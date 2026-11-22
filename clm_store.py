@@ -59,7 +59,10 @@ def get_taxonomy_misconceptions(taxonomy_path: Path | str = "taxonomy.md") -> se
     fallback_ids = {
         "REC-01", "REC-02", "REC-03", "REC-04", "REC-05",
         "SORT-01", "SORT-02", "SORT-03", "SORT-04", "SORT-05",
-        "ARR-01", "ARR-02", "ARR-03", "ARR-04", "ARR-05"
+        "ARR-01", "ARR-02", "ARR-03", "ARR-04", "ARR-05",
+        # COMP-01 (complexity overestimation) is part of the canonical taxonomy
+        # used by the classifier/prompts even though taxonomy.md does not list it.
+        "COMP-01"
     }
     path = Path(taxonomy_path)
     if not path.exists():
@@ -67,9 +70,9 @@ def get_taxonomy_misconceptions(taxonomy_path: Path | str = "taxonomy.md") -> se
 
     try:
         content = path.read_text(encoding="utf-8")
-        matches = re.findall(r"(REC-\d{2}|SORT-\d{2}|ARR-\d{2})", content)
+        matches = re.findall(r"(REC-\d{2}|SORT-\d{2}|ARR-\d{2}|COMP-\d{2})", content)
         if matches:
-            return set(matches)
+            return set(matches) | {"COMP-01"}
     except Exception:
         pass
     return fallback_ids

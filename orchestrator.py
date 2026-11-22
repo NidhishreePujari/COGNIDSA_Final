@@ -34,6 +34,10 @@ def run_session(
     100% backward-compatible execution.
     """
     input_state: dict[str, Any] = {"problem": problem}
+    if concept:
+        # Concept travels with the state so the guardrail node can verify the
+        # problem actually matches the selected concept (gate 2).
+        input_state["concept"] = concept
 
     if learner_id and concept:
         kwargs = {}

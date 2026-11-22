@@ -224,7 +224,9 @@ def _template_session_result(request: "SessionRequest", db_path: str) -> dict[st
     if settings.is_groq_configured or settings.is_openrouter_configured:
         from dsa_visualizer.guardrail import (
             DSA_ONLY_REJECTION_REASON,
+            classify_concept_match,
             classify_is_dsa,
+            concept_rejection_reason,
         )
         from dsa_visualizer.llm import LLMUnavailableError as _llm_err
         try:
@@ -238,6 +240,21 @@ def _template_session_result(request: "SessionRequest", db_path: str) -> dict[st
                     "code": "",
                     "adaptation_context": {},
                 }
+            # Gate 2: problem must match the selected concept, else the
+            # visualization would trace the wrong technique for the question.
+            if request.concept:
+                verdict = classify_concept_match(problem_text, request.concept)
+                if not verdict.get("match", True):
+                    reason = concept_rejection_reason(request.concept, verdict.get("best_concept"))
+                    print(f"[Server /session] Concept gate rejected: {reason}", flush=True)
+                    return {
+                        "problem": problem_text,
+                        "rejected": True,
+                        "rejection_reason": reason,
+                        "output_path": "",
+                        "code": "",
+                        "adaptation_context": {},
+                    }
         except _llm_err:
             raise  # honest "LLM is off" 503 from /session
 

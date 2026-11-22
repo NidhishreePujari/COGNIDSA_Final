@@ -18,7 +18,12 @@ from typing import TypedDict
 from dsa_visualizer.classifier import classify_step_transitions
 from dsa_visualizer.config import settings
 from dsa_visualizer.explainer import explain_steps
-from dsa_visualizer.guardrail import DSA_ONLY_REJECTION_REASON, classify_is_dsa
+from dsa_visualizer.guardrail import (
+    DSA_ONLY_REJECTION_REASON,
+    classify_concept_match,
+    classify_is_dsa,
+    concept_rejection_reason,
+)
 from dsa_visualizer.llm import LLMUnavailableError, ask_llm
 from dsa_visualizer.safety import check_code_safety
 from dsa_visualizer.tracer import trace_code
@@ -34,6 +39,7 @@ OUTPUT_PREFIX = "visualization-"
 
 class WorkflowState(TypedDict, total=False):
     problem: str
+    concept: str
     rejected: bool
     rejection_reason: str
     code: str
@@ -66,12 +72,24 @@ def guardrail_node(state: WorkflowState) -> dict:
             "rejected": True,
             "rejection_reason": "Empty problem statement - nothing to visualize.",
         }
-    if classify_is_dsa(problem):
-        return {"rejected": False, "rejection_reason": ""}
-    return {
-        "rejected": True,
-        "rejection_reason": DSA_ONLY_REJECTION_REASON,
-    }
+    if not classify_is_dsa(problem):
+        return {
+            "rejected": True,
+            "rejection_reason": DSA_ONLY_REJECTION_REASON,
+        }
+
+    # Gate 2 (after the DSA gate): the problem must actually be solvable with
+    # the concept the learner selected — otherwise the visualization would
+    # silently teach the wrong technique.
+    concept = (state.get("concept") or "").strip()
+    if concept:
+        print(f"[0/5] Checking the problem matches the selected concept '{concept}' ...", flush=True)
+        verdict = classify_concept_match(problem, concept)
+        if not verdict.get("match", True):
+            reason = concept_rejection_reason(concept, verdict.get("best_concept"))
+            print(f"[0/5] Concept gate rejected: {reason}", flush=True)
+            return {"rejected": True, "rejection_reason": reason}
+    return {"rejected": False, "rejection_reason": ""}
 
 
 # --------------------------------------------------------------------------- #
